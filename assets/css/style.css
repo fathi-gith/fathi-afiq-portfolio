@@ -57,6 +57,7 @@ html[data-mode="contrast"] {
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 
 html {
   scroll-behavior: smooth;
@@ -1245,12 +1246,13 @@ html[data-mode="contrast"] .cutout-img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  /* Strong bottom scrim keeps white text > 7:1 readable even over bright artwork */
+  /* Dark frosted tint from top to bottom guarantees WCAG AA contrast even over bright white posters,
+     while the crisp top specular highlight preserves true glass depth */
   background: linear-gradient(
     170deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(16, 15, 28, 0.78) 44%,
-    rgba(10, 10, 18, 0.92) 100%
+    rgba(14, 13, 24, 0.72) 0%,
+    rgba(16, 15, 28, 0.84) 44%,
+    rgba(10, 10, 18, 0.94) 100%
   );
   backdrop-filter: blur(18px) saturate(180%);
   -webkit-backdrop-filter: blur(18px) saturate(180%);
@@ -1787,9 +1789,11 @@ dialog#lightbox[open] {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 4px 0;
 }
+.lb-thumbs > :first-child { margin-inline-start: auto; }
+.lb-thumbs > :last-child { margin-inline-end: auto; }
 .lb-thumbs button {
   flex: 0 0 68px;
   aspect-ratio: 4 / 3;

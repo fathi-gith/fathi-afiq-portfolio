@@ -529,8 +529,8 @@ window.PORTFOLIO_DATA = {
           year: '2026',
           brief: 'Preparing high-resolution structural packaging, corrugated carton artwork, and brand identity documentation.',
           role: 'Senior Graphic Designer — Packaging & Brand Systems',
-          approach: 'Curating print-ready flatlays, physical photography, and dieline breakdowns for upcoming upload.',
-          deliverable: 'Uploading soon — drop assets into assets/images/branding-packaging/',
+          approach: 'Curating print-ready flatlays, physical photography, and dieline breakdowns for upcoming release.',
+          deliverable: 'Selected packaging & brand identity showcase — uploading soon',
           tags: ['Curating', 'Packaging & Print'],
           frames: []
         }
@@ -558,9 +558,9 @@ window.PORTFOLIO_DATA = {
           year: '2026',
           brief: 'Compiling commercial video direction, storyboards, and motion graphics reels.',
           role: 'Creative Direction, Storyboarding & Video Editing',
-          approach: 'Vault Mother Stage and Lightbox already support embedded YouTube/Vimeo and MP4 video playback once uploaded.',
-          deliverable: 'Uploading soon — supports type: "video" frames in projects-data.js',
-          tags: ['Curating', 'Video & Motion Ready'],
+          approach: 'Compiling directed commercial cuts, storyboards, and motion graphics reels for upcoming showcase.',
+          deliverable: 'Commercial video & motion reels — uploading soon',
+          tags: ['Curating', 'Video & Motion'],
           frames: []
         }
       ]

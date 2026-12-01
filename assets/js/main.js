@@ -543,7 +543,7 @@
               const im = document.createElement('img');
               im.src = f.poster || f.src;
               im.alt = '';
-              im.loading = 'lazy';
+              if (idx >= 6) im.loading = 'lazy';
               im.decoding = 'async';
               btn.appendChild(im);
               btn.addEventListener('click', () => renderMotherViewport(project, idx));
@@ -567,10 +567,17 @@
         }
       }
 
+      function getVisibleFolders() {
+        if (activeCat === 'all') {
+          return allFolders.filter((f) => !f.incoming);
+        }
+        return allFolders.filter((f) => f.cat === activeCat);
+      }
+
       function renderFolders() {
         if (!foldersGrid) return;
         foldersGrid.innerHTML = '';
-        const visible = allFolders.filter((f) => activeCat === 'all' || f.cat === activeCat);
+        const visible = getVisibleFolders();
 
         visible.forEach((folder) => {
           const btn = document.createElement('button');
@@ -621,31 +628,33 @@
       function renderFlatProjects() {
         if (!allProjectsGrid) return;
         allProjectsGrid.innerHTML = '';
-        const visibleFolders = allFolders.filter((f) => activeCat === 'all' || f.cat === activeCat);
+        const visibleFolders = getVisibleFolders();
 
         visibleFolders.forEach((folder) => {
           folder.projects.forEach((project) => {
-            const card = document.createElement('button');
-            card.type = 'button';
+            const hasFrames = project.frames && project.frames.length > 0;
+            const card = document.createElement(hasFrames ? 'button' : 'div');
+            if (hasFrames) card.type = 'button';
             card.className = 'project-card';
-            const cover = project.frames[0] ? (project.frames[0].poster || project.frames[0].src) : '';
+            if (!hasFrames) card.style.cursor = 'default';
+            const cover = hasFrames ? (project.frames[0].poster || project.frames[0].src) : '';
 
             card.innerHTML = `
               <div class="project-card-thumb">
-                ${cover ? `<img src="${cover}" alt="${project.title}" loading="lazy" decoding="async">` : `<div class="mother-empty"><span class="mono">CURATING</span></div>`}
+                ${cover ? `<img src="${cover}" alt="" loading="lazy" decoding="async">` : `<div class="mother-empty"><span class="mono">CURATING · UPLOADING SOON</span></div>`}
               </div>
               <div class="project-card-body">
-                <span class="mono" style="color:var(--accent-hot)">${project.category} · ${project.frames.length || 'INCOMING'}</span>
+                <span class="mono" style="color:var(--accent-hot)">${project.category} · ${hasFrames ? `${project.frames.length} FRAMES` : 'INCOMING'}</span>
                 <h4>${project.title}</h4>
                 <p>${project.client}</p>
               </div>
             `;
 
-            card.addEventListener('click', () => {
-              if (project.frames.length && lightbox) {
-                lightbox.open(project, 0, card);
-              }
-            });
+            if (hasFrames) {
+              card.addEventListener('click', () => {
+                if (lightbox) lightbox.open(project, 0, card);
+              });
+            }
             allProjectsGrid.appendChild(card);
           });
         });
