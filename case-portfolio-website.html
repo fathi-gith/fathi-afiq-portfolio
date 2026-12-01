@@ -1,101 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mode="calm">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="description" content="Case study: designing and building the personal portfolio website of Fathi Afiq with HTML, CSS, JavaScript and AI-assisted development.">
-  <meta name="theme-color" content="#0a0716">
-  <meta property="og:title" content="Personal Portfolio Website | Fathi Afiq">
-  <meta property="og:description" content="Design system, glassmorphism architecture, and fluid interactions behind Fathi Afiq's personal portfolio.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Case study: redesigning Fathi Afiq's personal portfolio into The Optical Specimen — a zero-dependency obsidian and frosted-glass graphic design system.">
+  <meta name="theme-color" content="#060609">
+  <meta property="og:title" content="The Optical Specimen — Portfolio V2 Case Study | Fathi Afiq">
+  <meta property="og:description" content="How Fathi Afiq evolved his portfolio from a sidebar dashboard into an authored modern-glass graphic design flagship.">
   <meta property="og:type" content="article">
-  <meta property="og:image" content="assets/images/profile/profile.webp">
+  <meta property="og:image" content="assets/images/profile/profile-cutout.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-  <title>Personal Portfolio Website | Fathi Afiq</title>
+  <title>The Optical Specimen (Portfolio V2) — Case Study | Fathi Afiq</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <div class="app">
+  <div class="specimen-grid" aria-hidden="true"></div>
 
-    <!-- SIDEBAR: same block as index.html; only aria-current moves -->
-    <aside class="sidebar">
-      <div class="profile">
-        <div class="avatar">
-          <span>FA</span>
-          <img src="assets/images/profile/profile.webp" alt="Fathi Afiq">
-        </div>
-        <div class="who">
-          <p class="who-name">Fathi <span class="af">Afiq</span></p>
-          <div class="ticker" role="note" aria-label="Senior Graphic Designer, Multimedia and Creative Production">
-            <div class="ticker-track" aria-hidden="true">
-              <span>Senior Graphic Designer</span>
-              <span>Multimedia Production</span>
-              <span>Packaging &amp; Print</span>
-              <span>Digital Marketing</span>
-              <span>Creative Problem-Solving</span>
-            </div>
-          </div>
-        </div>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand-mark" href="index.html">
+        <span class="fa-badge" aria-hidden="true">FA</span>
+        <span class="brand-name">Fathi Afiq</span>
+      </a>
+      <div class="top-meta mono">
+        <span>Case Study 04</span>
+        <span aria-hidden="true">·</span>
+        <span>Portfolio V2 Redesign</span>
       </div>
-
-      <nav class="nav" aria-label="Main">
-        <a href="index.html" data-label="Home" aria-label="Home">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>
-        </a>
-        <a href="about.html" data-label="About" aria-label="About">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
-        </a>
-        <a href="resume.html" data-label="Resume" aria-label="Resume">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>
-        </a>
-        <a href="portfolio.html" data-label="Portfolio" aria-label="Portfolio" aria-current="page">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        </a>
-        <a href="contact.html" data-label="Contact" aria-label="Contact">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-        </a>
-      </nav>
-
-      <div class="socials">
-        <a href="https://www.behance.net/fathiafiq" target="_blank" rel="noopener" aria-label="Behance">Bē</a>
-        <a href="https://www.linkedin.com/in/fathi-afiq-fv97/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="sc" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="5" r="2.2"/><path d="M10 9h3.8v1.7c.8-1.2 2.2-1.9 3.8-1.9C21 8.8 21 11.5 21 14v7h-4v-6c0-1.5 0-2.7-1.6-2.7S14 13.5 14 15v6h-4z"/></svg></a>
-        <a href="https://www.instagram.com/fathii_afiiq/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="sc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+      <div class="top-right">
+        <a class="btn-ghost mono" href="portfolio.html#case-studies">← All Case Studies</a>
+        <a class="btn-ghost mono" href="resume.html">Resume ↗</a>
       </div>
-    </aside>
+    </header>
 
-    <main class="main main-about" id="main-content">
-
-      <section class="content cs">
-        <a class="back" href="portfolio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Back to portfolio</a>
-        <h1 class="about-title">Personal Portfolio Website</h1>
-        <div class="lead"><p>A personal portfolio website designed to showcase my creative experience, selected projects and professional background through a structured and user-friendly digital experience.</p></div>
-        <h2>The challenge</h2>
-        <p>Traditional portfolio websites often require extensive scrolling and make it difficult for recruiters to find relevant information quickly. I wanted to create a more organised experience that presents my profile, experience and creative work in a clear and accessible way.</p>
-        <h2>Design approach</h2>
-        <p>Inspired by modern studio interfaces, I developed a dark visual direction pairing translucent frosted glass surfaces with ambient lighting and a consistent violet accent palette.</p>
-        <div class="chips"><span>Dark theme</span><span>Glassmorphism</span><span>Violet accent palette</span><span>Three-panel layout</span></div>
-        <p>The interface follows a structured floating-window layout, keeping profile navigation accessible while presenting the main content and tactile visual previews in dedicated panels. My priorities were clarity, fluid interaction and efficient navigation, allowing recruiters to explore relevant information without unnecessary scrolling.</p>
-        <h2>Design and development</h2>
-        <p>I established the visual direction, information architecture, navigation flow and user experience. The website was developed using HTML, CSS and JavaScript, with AI-assisted coding to support implementation, motion physics and accessibility.</p>
-        <h2>Challenges and problem solving</h2>
-        <p>One of the main challenges was understanding the HTML structure and how individual code blocks controlled the portfolio gallery. Managing artwork entries, organising project categories and ensuring each visual appeared correctly required a better understanding of how the website's components worked together.</p>
-        <p>This process strengthened my understanding of front-end implementation and the relationship between design decisions and technical execution.</p>
-        <h2>Project outcome</h2>
-        <p>A personalised digital portfolio built around a structured navigation system and a recruiter-focused browsing experience, bringing my professional profile and creative work together in one platform.</p>
-
+    <main id="main-content">
+      <section class="page-hero">
+        <span class="sec-num mono">Design Engineering · Brand Identity · 2026</span>
+        <h1>The Optical <span class="serif-it" style="color:var(--accent-hot)">Specimen</span></h1>
+        <p class="lead">
+          Auditing and rebuilding my own portfolio from a sidebar dashboard (V1) into an authored modern-glass graphic design flagship — built with zero frameworks in clean static HTML, CSS, and JavaScript.
+        </p>
       </section>
 
-      <aside class="side side-sticky" aria-label="Project details">
-        <div class="box"><ul class="plain"><li><strong>Project type</strong><span>Personal branding and web design</span></li><li><strong>Role</strong><span>Creative direction, UI/UX design and AI-assisted development</span></li><li><strong>Tools</strong><span>HTML, CSS, JavaScript, Visual Studio Code, GitHub, AI tools</span></li><li><strong>Year</strong><span>2026</span></li></ul></div>
-        <h2 class="side-title">More case studies</h2><a class="box hov draw mini" href="case-carton-dieline.html"><strong>Automating Carton Dieline Creation</strong><span>Kooka Paper Manufacturing</span></a><a class="box hov draw mini" href="case-hasmadi-ecommerce.html"><strong>E-commerce Website Development</strong><span>Hasmadi Textile, 2022 to 2023</span></a>
-      </aside>
+      <article class="case-article">
+        <div class="case-meta-bar">
+          <div><span class="mono">Role</span><strong>Art Direction, UX &amp; Front-End Build</strong></div>
+          <div><span class="mono">Stack</span><strong>Vanilla HTML5 · CSS3 · ES2022 JS</strong></div>
+          <div><span class="mono">Architecture</span><strong>9 Pages · Single Data Source</strong></div>
+          <div><span class="mono">Standards</span><strong>WCAG AA · Mobile-Native · Print CSS</strong></div>
+        </div>
+
+        <section class="case-block">
+          <h2>Why V1 Needed a Ground-Up Rethink</h2>
+          <p>
+            V1 worked technically, but a candid benchmark against top international graphic-design portfolios exposed three gaps: a fixed 300px sidebar and sticky search bar made the site read like a SaaS workspace instead of a designer’s showcase; wrapping every card in purple blur turned glassmorphism into generic decoration; and 13 flat social tiles buried higher-level systems work.
+          </p>
+        </section>
+
+        <section class="case-block">
+          <h2>Key V2.1 Design &amp; Interaction Decisions</h2>
+          <ul>
+            <li><strong>Glass With Material Restraint:</strong> Moved 80% of the canvas to quiet matte obsidian (<code>#060609</code>) and sharp hairlines, reserving translucent optical glass strictly for floating interaction layers — the 5-page bottom VisionOS dock, frosted folder pockets, overlapping portrait plate, and studio controls.</li>
+            <li><strong>Alpha-Preserving Directional Cutout Backlight:</strong> Replaced a boxed avatar with a transparent cutout backed by cloned, alpha-filtered silhouette layers masked to follow pointer angle — fading cleanly to <code>RIM OFF</code> outside the proximity zone and falling back to a calm ambient rim on touch devices.</li>
+            <li><strong>Unified Mother Stage + Frosted Glass Folders:</strong> Structured all 17 commercial projects inside a single-source <code>projects-data.js</code> module so curated folders on the homepage project straight into a storytelling Mother Stage, while <code>portfolio.html</code> offers both Folder and flat 17-Project browsing plus an accessible <code>&lt;dialog&gt;</code> Lightbox.</li>
+            <li><strong>Show-Don’t-Tell Engineering Proof:</strong> Built interactive specimens right into the page — the CreativeFlow Direction Lens and the live Adobe Illustrator <code>.jsx</code> Carton Dieline Simulator — so recruiters understand production thinking in seconds without walls of copy.</li>
+          </ul>
+        </section>
+
+        <section class="case-block">
+          <h2>Accessibility &amp; Maintainability</h2>
+          <p>
+            Every muted label clears WCAG AA contrast (<code>#8b8ba3</code> on <code>#060609</code>), all interactive controls honor keyboard navigation and <code>prefers-reduced-motion</code>, images outside the hero load lazily, and adding future Branding or Commercial Motion uploads requires editing only one structured JavaScript data file.
+          </p>
+        </section>
+      </article>
     </main>
   </div>
+
+  <nav class="glass-dock" aria-label="Primary navigation">
+    <a href="index.html">Home</a>
+    <a href="portfolio.html" aria-current="page">Work</a>
+    <a href="about.html">About</a>
+    <a href="resume.html">Resume</a>
+    <a href="contact.html">Talk</a>
+  </nav>
 
   <script src="assets/js/main.js"></script>
 </body>
