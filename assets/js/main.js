@@ -30,7 +30,18 @@
     } catch (_) {}
 
     buttons.forEach((btn) =>
-      btn.addEventListener('click', () => apply(btn.dataset.setMode))
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.setMode;
+        if (document.documentElement.dataset.mode !== next) {
+          apply(next);
+          if (!prefersReducedMotion()) {
+            document.body.classList.remove('mode-pulse');
+            void document.body.offsetWidth;
+            document.body.classList.add('mode-pulse');
+            window.setTimeout(() => document.body.classList.remove('mode-pulse'), 460);
+          }
+        }
+      })
     );
   }
 
@@ -467,6 +478,12 @@
         });
         motherViewport.appendChild(mediaBtn);
 
+        if (!prefersReducedMotion()) {
+          motherViewport.classList.remove('shutter-in');
+          void motherViewport.offsetWidth;
+          motherViewport.classList.add('shutter-in');
+        }
+
         const counter = document.createElement('span');
         counter.className = 'mother-counter mono';
         counter.textContent = `FRAME ${String(activeFrameIdx + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`;
@@ -847,6 +864,76 @@
     });
   }
 
+  /* ========================================================================
+     8. FIRED-ARROW SECTION DIVIDERS & DIRECTIONAL ARROW KICKS ("TRIGGER")
+     ======================================================================== */
+  function initTriggerMotion() {
+    // 8a. Wrap trailing arrows (→ ↗ ↓) in buttons/links for subtle 3px hover kick
+    document.querySelectorAll('.btn-primary, .btn-ghost, .case-plate > span').forEach((el) => {
+      if (el.children.length > 0) return;
+      const txt = el.textContent || '';
+      const match = txt.match(/^(.*?)(\s*[→↗↓])$/);
+      if (!match) return;
+      el.textContent = match[1];
+      const arrowSpan = document.createElement('span');
+      arrowSpan.className = 'arrow-kick';
+      arrowSpan.setAttribute('aria-hidden', 'true');
+      arrowSpan.textContent = match[2];
+      el.appendChild(arrowSpan);
+    });
+
+    // 8b. Fired-Arrow Section Dividers on .hero and bordered .sec elements
+    const targets = Array.from(document.querySelectorAll('.hero, .sec')).filter((sec) => {
+      const style = window.getComputedStyle(sec);
+      return parseFloat(style.borderBottomWidth) > 0;
+    });
+    if (!targets.length) return;
+
+    const dividers = targets.map((sec) => {
+      sec.classList.add('has-trigger-divider');
+      const div = document.createElement('div');
+      div.className = 'trigger-divider';
+      div.setAttribute('aria-hidden', 'true');
+      div.innerHTML = `
+        <span class="td-line"></span>
+        <span class="td-carrier">
+          <svg class="td-arrow" viewBox="0 0 14 14" fill="none">
+            <path d="M1 7h10M7.5 3l4.5 4-4.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="td-spark"></span>
+      `;
+      sec.appendChild(div);
+      return { sec, div };
+    });
+
+    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      dividers.forEach(({ div }) => div.classList.add('fired'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const div = entry.target;
+          div.classList.add('fired');
+          observer.unobserve(div);
+        });
+      },
+      { threshold: 0.2, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    dividers.forEach(({ sec, div }) => {
+      if (sec.classList.contains('hero')) {
+        // Fire hero divider right after initial hero entrance settles
+        window.setTimeout(() => div.classList.add('fired'), 340);
+      } else {
+        observer.observe(div);
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initSurfaceMode();
     initCutoutBacklight();
@@ -855,5 +942,6 @@
     initStudioVault(lightbox);
     initDielineSimulator();
     initUtilityActions();
+    initTriggerMotion();
   });
 })();

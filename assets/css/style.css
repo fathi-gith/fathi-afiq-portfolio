@@ -33,7 +33,8 @@
   --glass-spec: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   --glass-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
   --radius-xl: 26px;
   --radius-lg: 20px;
@@ -111,7 +112,7 @@ a, button, input, summary {
 }
 .skip-link:focus { top: 16px; }
 
-/* Subtle Architectural Specimen Grid */
+/* Subtle Architectural Specimen Grid + Darkroom Film Grain (Print-Craft Depth) */
 .specimen-grid {
   position: fixed;
   inset: 0;
@@ -123,6 +124,230 @@ a, button, input, summary {
   background-size: 96px 96px;
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 38%, transparent 100%);
   mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 38%, transparent 100%);
+}
+.specimen-grid::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   TRIGGER MOTION SYSTEM — Cause -> Reaction (GPU-Only, Reduced-Motion Safe)
+   ========================================================================== */
+
+/* 1. Fired-Arrow Section Divider (Arrow shoots left -> right drawing the line) */
+.hero.has-trigger-divider,
+.sec.has-trigger-divider {
+  border-bottom-color: transparent;
+  position: relative;
+}
+.trigger-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.td-line {
+  position: absolute;
+  left: 0;
+  right: 10px;
+  top: 50%;
+  height: 1px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(196, 181, 253, 0.62) 82%,
+    rgba(255, 255, 255, 0.92) 100%
+  );
+  will-change: transform, opacity;
+}
+.td-carrier {
+  position: absolute;
+  inset: 0 10px 0 0;
+  transform: translateX(-100%);
+  will-change: transform;
+}
+.td-arrow {
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--accent-hot);
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85));
+  opacity: 0;
+}
+.td-spark {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-hot);
+  transform: translateY(-50%) scale(0.4);
+  opacity: 0;
+  box-shadow: 0 0 12px rgba(196, 181, 253, 0.95);
+}
+
+.trigger-divider.fired .td-line {
+  animation: tdDrawLine 680ms var(--ease-out) forwards, tdSettleLine 500ms ease 700ms forwards;
+}
+.trigger-divider.fired .td-carrier {
+  animation: tdShootArrow 680ms var(--ease-out) forwards;
+}
+.trigger-divider.fired .td-arrow {
+  animation: tdArrowFade 740ms var(--ease-out) forwards;
+}
+.trigger-divider.fired .td-spark {
+  animation: tdSparkHit 460ms var(--ease-out) 580ms forwards;
+}
+
+@keyframes tdDrawLine {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+@keyframes tdSettleLine {
+  to {
+    background: var(--hairline);
+    opacity: 0.9;
+  }
+}
+@keyframes tdShootArrow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(0%); }
+}
+@keyframes tdArrowFade {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes tdSparkHit {
+  0% { opacity: 0; transform: translateY(-50%) scale(0.4); }
+  35% { opacity: 1; transform: translateY(-50%) scale(1.75); }
+  100% { opacity: 0.42; transform: translateY(-50%) scale(0.85); }
+}
+
+/* 2. Hero "Pull -> Fire" Entrance (Non-Blocking, Immediate Paint) */
+.hero-eyebrow .line {
+  transform-origin: left center;
+  animation: heroLineFire 380ms var(--ease-out) both;
+}
+.hero h1 {
+  animation: heroEnterUp 420ms var(--ease-out) 50ms both;
+}
+.hero h1 .serif-it {
+  background: linear-gradient(110deg, var(--accent-hot) 32%, #ffffff 50%, var(--accent-hot) 68%);
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: triggerFoilSweep 760ms var(--ease-out) 260ms forwards;
+}
+.hero-sub,
+.hero-controls {
+  animation: heroEnterUp 420ms var(--ease-out) 130ms both;
+}
+.cutout-stage {
+  animation: heroCutoutSettle 460ms var(--ease-out) 100ms both;
+}
+
+@keyframes heroLineFire {
+  from { transform: scaleX(0); opacity: 0.3; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@keyframes heroEnterUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroCutoutSettle {
+  from { opacity: 0; transform: scale(0.982); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes triggerFoilSweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+/* 3. Mode-Switch Optical Topbar Pulse */
+.topbar {
+  position: relative;
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-hot), transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+body.mode-pulse .topbar::after {
+  animation: modeScanPulse 420ms var(--ease-out) forwards;
+}
+@keyframes modeScanPulse {
+  0% { transform: scaleX(0); opacity: 0.95; }
+  70% { transform: scaleX(1); opacity: 0.85; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* 4. Mother Stage Optical Shutter Wipe on Folder/Frame Switch */
+.mother-viewport.shutter-in img {
+  animation: opticalShutter 260ms var(--ease-out) both;
+}
+@keyframes opticalShutter {
+  from {
+    opacity: 0.4;
+    transform: scale(1.018);
+    -webkit-clip-path: inset(0 0 5% 0);
+    clip-path: inset(0 0 5% 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    -webkit-clip-path: inset(0 0 0 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* 5. Specular Top-Rim Glass Catch on Major Floating Instruments */
+@media (hover: hover) {
+  .cf-instrument:hover,
+  .studio-vault:hover,
+  .jsx-dialog:hover {
+    border-color: rgba(196, 181, 253, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 28px 72px -18px rgba(0, 0, 0, 0.84);
+  }
+  .btn-primary .arrow-kick,
+  .btn-ghost .arrow-kick,
+  .case-plate .arrow-kick {
+    display: inline-block;
+    transition: transform 160ms var(--ease-out);
+  }
+  .btn-primary:hover .arrow-kick,
+  .btn-ghost:hover .arrow-kick,
+  .case-plate:hover .arrow-kick {
+    transform: translateX(3px);
+  }
 }
 
 .wrap {
@@ -2153,6 +2378,9 @@ dialog#lightbox[open] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .td-line { transform: scaleX(1) !important; background: var(--hairline) !important; }
+  .td-arrow, .td-spark { display: none !important; }
+  .hero h1 .serif-it { color: var(--accent-hot) !important; background: none !important; }
 }
 
 /* ==========================================================================
