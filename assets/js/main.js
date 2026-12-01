@@ -1,1027 +1,848 @@
-// FATHI AFIQ — PORTFOLIO
-// Shared by every page. Each feature only runs if its elements exist.
-
-// PERFORMANCE: adaptive "lite" mode (no drifting glows, grain or glass blur).
+/**
+ * Fathi Afiq Portfolio V2.1 — Interactive Runtime Controller
+ * Modular, zero-dependency, progressive page initializers.
+ */
 (() => {
-  const root = document.documentElement;
-  const get = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
-  const set = (store, key, val) => { try { window[store].setItem(key, val); } catch {} };
+  'use strict';
 
-  const chosen = get("localStorage", "fa-lite");
-  const force = new URLSearchParams(location.search).get("lite");
-  const c = navigator.connection;
-  const weak = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
-               (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
-               (c && c.saveData) || get("sessionStorage", "fa-lite-auto") === "1";
+  const prefersReducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isCoarsePointer = () =>
+    window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
-  let lite = weak;
-  if (force === "1") lite = true;
-  if (force === "0") lite = false;
-  if (chosen === "1") lite = true;
-  if (chosen === "0") lite = false;
-  if (lite) root.classList.add("lite");
-
-  if (!lite && chosen === null && force === null && get("sessionStorage", "fa-lite-ok") !== "1") {
-    addEventListener("load", () => setTimeout(() => {
-      if (document.hidden) return;
-      const times = [];
-      let last = performance.now();
-      const step = now => {
-        times.push(now - last);
-        last = now;
-        if (times.length < 90) { requestAnimationFrame(step); return; }
-        const t = times.slice(5).sort((x, y) => x - y);
-        if (t[Math.floor(t.length / 2)] > 28) {
-          root.classList.add("lite");
-          set("sessionStorage", "fa-lite-auto", "1");
-        } else {
-          set("sessionStorage", "fa-lite-ok", "1");
-        }
-      };
-      requestAnimationFrame(step);
-    }, 2500));
-  }
-})();
-
-// Background orbs (the soft colour behind the glass). Purely decorative.
-(() => {
-  const a = document.createElement("div");
-  a.className = "atmos";
-  a.setAttribute("aria-hidden", "true");
-  a.innerHTML = '<i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i><i class="o5"></i>';
-  document.body.prepend(a);
-})();
-
-// ---------------------------------------------------------------
-// PEN-TOOL FA LOADING SCREEN: plays once per visit (snappy ~850ms).
-// Draws the FA monogram with vector anchor squares & crop marks, then splits open.
-// Skipped for repeat pages in the same visit and for visitors who prefer reduced motion.
-// ---------------------------------------------------------------
-(() => {
-  const root = document.documentElement;
-  let skip = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  try {
-    skip = skip || sessionStorage.getItem("fa-loader") === "1";
-    sessionStorage.setItem("fa-loader", "1");
-  } catch { skip = true; }
-  if (skip) { root.classList.add("ready"); return; }
-
-  const anchors = [[22,130,.12],[22,30,.24],[68,30,.36],[22,80,.3],[60,80,.44],[88,130,.4],[122,30,.54],[156,130,.68],[98,100,.62],[146,100,.72]]
-    .map(([x, y, d]) => `<rect class="anchor" x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" style="--d:${d}s"/>`).join("");
-
-  const loader = document.createElement("div");
-  loader.className = "loader";
-  loader.setAttribute("aria-hidden", "true");
-  loader.innerHTML = `
-    <div class="lp top"></div><div class="lp bot"></div>
-    <div class="guide h"></div><div class="guide v"></div>
-    <svg class="pen" viewBox="0 0 180 160" aria-hidden="true">
-      <defs><linearGradient id="penGrad" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="160" y2="130"><stop offset="0" stop-color="#c3adff"/><stop offset="1" stop-color="#9b7bff"/></linearGradient></defs>
-      <path class="crop" d="M2 14V2H14M166 2H178V14M178 146V158H166M14 158H2V146"/>
-      <path class="glyph" pathLength="1" style="--d:.12s;--t:.28s" d="M22 130V30H68"/>
-      <path class="glyph" pathLength="1" style="--d:.32s;--t:.18s" d="M22 80H60"/>
-      <path class="glyph" pathLength="1" style="--d:.42s;--t:.32s" d="M88 130L122 30L156 130"/>
-      <path class="glyph" pathLength="1" style="--d:.64s;--t:.16s" d="M98 100H146"/>
-      <path class="handle" style="--d:.6s" d="M100 30H144"/>
-      <circle class="knob" style="--d:.6s" cx="100" cy="30" r="3"/><circle class="knob" style="--d:.6s" cx="144" cy="30" r="3"/>
-      ${anchors}
-    </svg>
-    <div class="meta"><div class="pct">0</div><span class="lbl">Loading portfolio</span><div class="bar"><i></i></div></div>`;
-  document.body.prepend(loader);
-  root.classList.add("ready", "is-loading");
-
-  const pct = loader.querySelector(".pct");
-  const barFill = loader.querySelector(".bar i");
-  const MIN = 850, MAX = 3200;
-  let loaded = document.readyState === "complete";
-  addEventListener("load", () => { loaded = true; });
-  const t0 = performance.now();
-
-  const finish = () => {
-    pct.textContent = "100";
-    if (barFill) barFill.style.transform = "scaleX(1)";
-    setTimeout(() => {
-      loader.classList.add("out");
-      root.classList.remove("is-loading");
-      setTimeout(() => loader.remove(), 950);
-    }, 110);
-  };
-
-  const tick = now => {
-    const t = now - t0;
-    let p = Math.min(1, t / MIN);
-    if (!loaded && t < MAX) p = Math.min(p, 0.92);
-    const e = 1 - Math.pow(1 - p, 2);
-    if (barFill) barFill.style.transform = `scaleX(${e})`;
-    pct.textContent = Math.round(e * 100);
-    if ((p >= 1 && loaded) || t >= MAX) return finish();
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-})();
-
-document.addEventListener("DOMContentLoaded", () => {
-  const prefersReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  // PROFILE PHOTO: tries profile.webp, .jpg, .jpeg, .png
-  const photo = document.querySelector(".avatar img");
-  if (photo && !photo.getAttribute("src")) {
-    const base = "assets/images/profile/profile";
-    const types = ["webp", "jpg", "jpeg", "png"];
-    let t = 0;
-    photo.addEventListener("error", () => {
-      t++;
-      if (t < types.length) photo.src = `${base}.${types[t]}`;
-      else photo.remove();
-    });
-    photo.src = `${base}.${types[0]}`;
-  }
-
-  // ROLE TICKER: repeat list once for seamless loop
-  document.querySelectorAll(".ticker-track").forEach(t => { t.innerHTML += t.innerHTML; });
-
-  // SIDEBAR TOOLTIPS: initial hover delay, then instant 0ms switch across adjacent nav icons
-  const navRail = document.querySelector(".nav");
-  if (navRail) {
-    let warmTimer = null;
-    navRail.addEventListener("pointerenter", () => {
-      if (!finePointer()) return;
-      clearTimeout(warmTimer);
-      warmTimer = setTimeout(() => navRail.classList.add("tip-warm"), 240);
-    });
-    navRail.addEventListener("pointerleave", () => {
-      clearTimeout(warmTimer);
-      navRail.classList.remove("tip-warm");
-    });
-  }
-
-  // ---------------------------------------------------------------
-  // HOME CARD STACK: 1:1 drag + velocity momentum fling + multi-touch guard + keyboard safety
-  // ---------------------------------------------------------------
-  const slidesBox = document.querySelector(".slides");
-  const dotsBox = document.querySelector(".dots");
-  let stackTimer;
-
-  const buildStack = () => {
-    clearInterval(stackTimer);
-    if (!slidesBox || !dotsBox) return;
-    const cards = [...slidesBox.querySelectorAll(".slide")];
-    if (!cards.length) return;
-
-    cards.forEach(card => {
-      if (card.querySelector(".face")) return;
-      const face = document.createElement("div");
-      face.className = "face";
-      face.append(...card.childNodes);
-      card.append(face);
-    });
-
-    const n = cards.length;
-    let current = 0;
-    let hovering = false;
-    let focused = false;
-    let drag = null;
-    let blockClick = false;
-
-    const render = () => {
-      cards.forEach((c, i) => {
-        const pos = (i - current + n) % n;
-        c.dataset.pos = pos;
-        const isTop = pos === 0;
-        const link = c.querySelector(".slide-link");
-        if (link) {
-          link.tabIndex = isTop ? 0 : -1;
-          link.setAttribute("aria-hidden", String(!isTop));
-        }
-        c.setAttribute("aria-hidden", String(!isTop));
-      });
-      [...dotsBox.children].forEach((d, k) => {
-        d.classList.toggle("on", k === current);
-        d.setAttribute("aria-current", k === current ? "true" : "false");
-      });
+  /* ========================================================================
+     1. SURFACE MODE (Calm Surface <-> Sharp Contrast, persisted per session)
+     ======================================================================== */
+  function initSurfaceMode() {
+    const buttons = Array.from(document.querySelectorAll('[data-set-mode]'));
+    const apply = (mode) => {
+      const valid = mode === 'contrast' ? 'contrast' : 'calm';
+      document.documentElement.dataset.mode = valid;
+      buttons.forEach((btn) =>
+        btn.setAttribute('aria-pressed', String(btn.dataset.setMode === valid))
+      );
+      try { sessionStorage.setItem('fa-surface-mode', valid); } catch (_) {}
     };
 
-    const fling = (card, dx, dy, speed = 0.6) => {
-      if (!card) return;
-      const len = Math.hypot(dx, dy) || 1;
-      const dur = Math.max(240, Math.min(420, Math.round(420 - speed * 140)));
-      card.style.zIndex = "9";
-      card.style.transition = `transform ${dur}ms cubic-bezier(0.23, 1, 0.32, 1), opacity ${Math.round(dur * 0.85)}ms ease`;
-      card.style.transform = `translate(${(dx / len) * 580}px, ${(dy / len) * 580}px) rotate(${Math.max(-22, Math.min(22, dx * 0.05))}deg)`;
-      card.style.opacity = "0";
-      current = (current + 1) % n;
+    try {
+      const saved = sessionStorage.getItem('fa-surface-mode');
+      if (saved === 'contrast' || saved === 'calm') apply(saved);
+    } catch (_) {}
+
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => apply(btn.dataset.setMode))
+    );
+  }
+
+  /* ========================================================================
+     2. SILHOUETTE-HUGGING DIRECTIONAL PURPLE BACKLIGHT (Desktop Fine Pointer)
+        Mobile / Touch / Reduced Motion falls back cleanly to CSS static rim.
+     ======================================================================== */
+  function initCutoutBacklight() {
+    const stage = document.getElementById('cutoutStage');
+    const figure = document.getElementById('cutoutFigure');
+    const lightLabel = document.getElementById('lightLabel');
+    if (!stage || !figure) return;
+
+    if (prefersReducedMotion() || isCoarsePointer()) {
+      stage.classList.add('lit');
+      if (lightLabel) lightLabel.textContent = 'AMBIENT RIM';
+      return;
+    }
+
+    const PROXIMITY_RADIUS = 165;
+    const target = { x: 52, y: 48, nx: 0, ny: 0, alpha: 0 };
+    const current = { x: 52, y: 48, nx: 0, ny: 0, alpha: 0 };
+    let rafId = 0;
+
+    function tick() {
+      const k = 0.15;
+      current.x += (target.x - current.x) * k;
+      current.y += (target.y - current.y) * k;
+      current.nx += (target.nx - current.nx) * k;
+      current.ny += (target.ny - current.ny) * k;
+      current.alpha += (target.alpha - current.alpha) * k;
+
+      const a = current.alpha < 0.004 ? 0 : current.alpha;
+      figure.style.setProperty('--glow-x', current.x.toFixed(1) + '%');
+      figure.style.setProperty('--glow-y', current.y.toFixed(1) + '%');
+      figure.style.setProperty('--glow-alpha', a.toFixed(3));
+      figure.style.setProperty('--rim-x', (current.nx * 14).toFixed(1) + 'px');
+      figure.style.setProperty('--rim-y', (current.ny * 14).toFixed(1) + 'px');
+      figure.style.setProperty('--rim-x2', (current.nx * 4.5).toFixed(1) + 'px');
+      figure.style.setProperty('--rim-y2', (current.ny * 4.5).toFixed(1) + 'px');
+
+      const settled =
+        Math.abs(target.alpha - current.alpha) < 0.003 &&
+        Math.abs(target.x - current.x) < 0.08 &&
+        Math.abs(target.y - current.y) < 0.08;
+
+      if (!settled) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function scheduleTick() {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    function handleMove(e) {
+      const rect = figure.getBoundingClientRect();
+      const clampedX = Math.max(rect.left, Math.min(e.clientX, rect.right));
+      const clampedY = Math.max(rect.top, Math.min(e.clientY, rect.bottom));
+      const dist = Math.hypot(e.clientX - clampedX, e.clientY - clampedY);
+
+      if (dist > PROXIMITY_RADIUS) {
+        target.alpha = 0;
+        stage.classList.remove('lit');
+        if (lightLabel) lightLabel.textContent = 'RIM OFF';
+        scheduleTick();
+        return;
+      }
+
+      target.alpha = Math.max(0, Math.min(1, 1 - Math.pow(dist / PROXIMITY_RADIUS, 1.35)));
+      const cx = rect.left + rect.width * 0.52;
+      const cy = rect.top + rect.height * 0.48;
+      const vx = e.clientX - cx;
+      const vy = e.clientY - cy;
+      const mag = Math.hypot(vx, vy) || 1;
+      const strength = Math.min(1, mag / (rect.width * 0.35));
+
+      target.nx = (vx / mag) * strength;
+      target.ny = (vy / mag) * strength;
+      target.x = 52 + target.nx * 30;
+      target.y = 48 + target.ny * 32;
+
+      stage.classList.add('lit');
+      if (lightLabel) {
+        const dirs = [];
+        if (target.ny < -0.35) dirs.push('TOP');
+        else if (target.ny > 0.35) dirs.push('LOW');
+        if (target.nx < -0.35) dirs.push('LEFT');
+        else if (target.nx > 0.35) dirs.push('RIGHT');
+        lightLabel.textContent = dirs.length ? `RIM ${dirs.join('·')}` : 'RIM CENTER';
+      }
+      scheduleTick();
+    }
+
+    window.addEventListener('pointermove', handleMove, { passive: true });
+    document.addEventListener('pointerleave', () => {
+      target.alpha = 0;
+      stage.classList.remove('lit');
+      if (lightLabel) lightLabel.textContent = 'RIM OFF';
+      scheduleTick();
+    });
+  }
+
+  /* ========================================================================
+     3. CREATIVEFLOW INTERACTIVE ART DIRECTION LENS (Homepage + Case Study)
+     ======================================================================== */
+  function initCreativeFlowLens() {
+    const lenses = document.querySelectorAll('[data-cf-lens]');
+    if (!lenses.length) return;
+
+    const triggers = {
+      authority: {
+        kicker: 'TRIGGER // QUIET AUTHORITY',
+        headline: 'Restrained dark-glass framing with crisp specular edges that earns trust without shouting.',
+        intent: 'Reference-grade credibility',
+        ratio: 'SAFE ZONE: 1080×1350 SOCIAL'
+      },
+      tension: {
+        kicker: 'TRIGGER // SHARP TENSION',
+        headline: 'High-contrast silhouette against deep obsidian — stops thumb scroll with deliberate edge.',
+        intent: 'Immediate focal hook',
+        ratio: 'SAFE ZONE: TIKTOK 660PX GUARD'
+      },
+      warmth: {
+        kicker: 'TRIGGER // EDITORIAL CRAFT',
+        headline: 'Balanced tactile hierarchy with generous breathing room so product form and copy convert.',
+        intent: 'Clarity & shelf recall',
+        ratio: 'SAFE ZONE: SHOPEE 200PX GUARD'
+      }
+    };
+
+    const lights = {
+      rim: {
+        label: 'STUDIO RIM',
+        bg: 'radial-gradient(circle at 82% 18%, rgba(155,123,255,0.44), transparent 54%), linear-gradient(155deg, #130f26 0%, #07070c 68%)',
+        spec: '35° amethyst rim + matte key · 60-30-10 dark studio'
+      },
+      noir: {
+        label: 'HARD NOIR',
+        bg: 'linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.02) 32%, #030305 62%)',
+        spec: '15° hard slit key · deep shadow falloff · high contrast'
+      },
+      lightbox: {
+        label: 'PRINT LIGHTBOX',
+        bg: 'radial-gradient(circle at 50% 45%, rgba(226,217,255,0.28), rgba(40,34,68,0.28) 52%, #090910 92%)',
+        spec: '5000K diffused studio illumination · CMYK print safe'
+      }
+    };
+
+    lenses.forEach((root) => {
+      const state = { trigger: 'authority', light: 'rim' };
+      const beam = root.querySelector('[data-cf-beam]');
+      const kicker = root.querySelector('[data-cf-kicker]');
+      const headline = root.querySelector('[data-cf-headline]');
+      const directive = root.querySelector('[data-cf-directive]');
+      const ratio = root.querySelector('[data-cf-ratio]');
+      const readout = root.querySelector('[data-cf-readout]');
+
+      const render = () => {
+        const t = triggers[state.trigger];
+        const l = lights[state.light];
+        if (beam) beam.style.background = l.bg;
+        if (kicker) kicker.textContent = t.kicker;
+        if (headline) headline.textContent = t.headline;
+        if (directive) directive.textContent = `LIGHT: ${l.spec} · INTENT: ${t.intent}`;
+        if (ratio) ratio.textContent = t.ratio;
+        if (readout) readout.textContent = `${state.trigger.toUpperCase()} · ${l.label}`;
+      };
+
+      root.querySelectorAll('[data-cf-group]').forEach((group) => {
+        const key = group.dataset.cfGroup;
+        group.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state[key] = btn.dataset.val;
+            group.querySelectorAll('button').forEach((b) =>
+              b.setAttribute('aria-pressed', String(b === btn))
+            );
+            render();
+          });
+        });
+      });
+
       render();
-      setTimeout(() => {
-        card.style.transition = "none";
-        card.style.transform = "";
-        card.style.opacity = "";
-        card.style.zIndex = "";
-        void card.offsetWidth;
-        card.style.transition = "";
-      }, dur + 30);
-    };
-
-    dotsBox.replaceChildren();
-    cards.forEach((_, k) => {
-      const dot = document.createElement("button");
-      dot.type = "button";
-      dot.setAttribute("aria-label", `Show project ${k + 1}`);
-      dot.addEventListener("click", () => { current = k; render(); });
-      dotsBox.append(dot);
     });
-
-    slidesBox.onpointerdown = e => {
-      if (drag) return; // multi-touch protection
-      const card = e.target.closest('.slide[data-pos="0"]');
-      if (!card || (e.pointerType === "mouse" && e.button !== 0)) return;
-      const now = performance.now();
-      drag = {
-        card,
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        dx: 0,
-        dy: 0,
-        t0: now,
-        hist: [{ x: e.clientX, y: e.clientY, t: now }],
-        moved: false
-      };
-    };
-
-    slidesBox.onpointermove = e => {
-      if (drag && e.pointerId === drag.id) {
-        drag.dx = e.clientX - drag.x;
-        drag.dy = e.clientY - drag.y;
-        const now = performance.now();
-        drag.hist.push({ x: e.clientX, y: e.clientY, t: now });
-        if (drag.hist.length > 5) drag.hist.shift();
-
-        if (!drag.moved && Math.hypot(drag.dx, drag.dy) > 6) {
-          drag.moved = true;
-          drag.card.classList.add("dragging");
-          drag.card.setPointerCapture(e.pointerId);
-        }
-        if (drag.moved) {
-          drag.card.style.transition = "none";
-          drag.card.style.transform = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx * 0.045}deg)`;
-        }
-        return;
-      }
-
-      if (e.pointerType !== "mouse" || prefersReduced() || document.documentElement.classList.contains("lite") || !finePointer()) return;
-      const face = slidesBox.querySelector('.slide[data-pos="0"] .face');
-      if (!face || !e.target.closest('.slide[data-pos="0"]')) return;
-      const r = face.getBoundingClientRect();
-      const ry = (((e.clientX - r.left) / r.width - 0.5) * 8).toFixed(2);
-      const rx = ((0.5 - (e.clientY - r.top) / r.height) * 8).toFixed(2);
-      face.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
-    };
-
-    const endDrag = e => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const { card, dx, dy, moved, hist } = drag;
-      drag = null;
-      card.classList.remove("dragging");
-      if (!moved) return;
-
-      blockClick = true;
-      setTimeout(() => { blockClick = false; }, 60);
-
-      // Velocity-based momentum dismissal (Apple / Emil Kowalski)
-      const first = hist[0];
-      const last = hist[hist.length - 1];
-      const dt = Math.max(1, last.t - first.t);
-      const vx = (last.x - first.x) / dt;
-      const vy = (last.y - first.y) / dt;
-      const velocity = Math.hypot(vx, vy); // px per ms
-      const dist = Math.hypot(dx, dy);
-
-      if (dist > 85 || velocity > 0.22) {
-        fling(card, Math.abs(vx) > 0.05 ? vx : dx, Math.abs(vy) > 0.05 ? vy : dy, velocity);
-      } else {
-        card.style.transition = "transform 360ms cubic-bezier(0.23, 1, 0.32, 1)";
-        card.style.transform = "";
-        setTimeout(() => { card.style.transition = ""; }, 380);
-      }
-    };
-
-    slidesBox.onpointerup = endDrag;
-    slidesBox.onpointercancel = endDrag;
-    slidesBox.addEventListener("click", e => { if (blockClick) { e.preventDefault(); e.stopPropagation(); } }, true);
-
-    slidesBox.onpointerleave = () => {
-      hovering = false;
-      const face = slidesBox.querySelector('.slide[data-pos="0"] .face');
-      if (face) face.style.transform = "";
-    };
-    slidesBox.onpointerenter = () => { hovering = true; };
-    slidesBox.addEventListener("focusin", () => { focused = true; });
-    slidesBox.addEventListener("focusout", () => { focused = false; });
-
-    render();
-    if (!prefersReduced() && !document.documentElement.classList.contains("lite")) {
-      stackTimer = setInterval(() => {
-        if (hovering || focused || drag || document.hidden) return;
-        fling(cards.find(c => c.dataset.pos === "0"), -0.35, 1, 0.45);
-      }, 6500);
-    }
-  };
-
-  buildStack();
-
-  if (slidesBox) {
-    fetch("portfolio.html")
-      .then(r => (r.ok ? r.text() : Promise.reject()))
-      .then(html => {
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        const all = [...doc.querySelectorAll(".work")];
-        const marked = all.filter(c => c.hasAttribute("data-featured"));
-        const list = (marked.length ? marked : all)
-          .filter(c => c.dataset.img)
-          .slice(0, 6)
-          .map(c => ({ card: c, n: all.indexOf(c) }));
-        if (!list.length) return;
-
-        slidesBox.replaceChildren(...list.map(({ card, n }, idx) => {
-          const fig = document.createElement("figure");
-          fig.className = "slide";
-          fig.setAttribute("style", card.getAttribute("style") || "");
-
-          const face = document.createElement("div");
-          face.className = "face";
-
-          const img = new Image();
-          img.src = card.dataset.img;
-          img.alt = "";
-          img.draggable = false;
-          img.decoding = "async";
-          if (idx === 0) img.fetchPriority = "high";
-          if (card.dataset.pos) img.style.objectPosition = card.dataset.pos;
-          img.addEventListener("error", () => img.remove());
-
-          const cap = document.createElement("figcaption");
-          cap.textContent = card.dataset.title || "";
-
-          const link = document.createElement("a");
-          link.className = "slide-link";
-          link.href = `portfolio.html?open=${n}`;
-          link.draggable = false;
-          link.setAttribute("aria-label", `View project: ${card.dataset.title || ""}`);
-
-          face.append(img, cap, link);
-          if (card.dataset.video) {
-            const badge = document.createElement("span");
-            badge.className = "play";
-            badge.setAttribute("aria-hidden", "true");
-            badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
-            face.append(badge);
-          }
-          fig.append(face);
-          return fig;
-        }));
-        buildStack();
-      })
-      .catch(() => {});
   }
 
-  // ---------------------------------------------------------------
-  // PORTFOLIO PAGE: Thumbnails, Curated Default Sort, Empty State, 1:1 Swipe Lightbox
-  // ---------------------------------------------------------------
-  const works = [...document.querySelectorAll(".work")];
-  const dlg = document.getElementById("viewer");
+  /* ========================================================================
+     4. ACCESSIBLE NATIVE <DIALOG> LIGHTBOX (Images + Video Teardown + Swipe)
+     ======================================================================== */
+  function createLightboxController() {
+    const dialog = document.getElementById('lightbox');
+    if (!dialog) return null;
 
-  if (works.length && dlg) {
-    const filters = [...document.querySelectorAll(".filters button")];
-    const count = document.querySelector(".count");
-    const labelOf = cat => (filters.find(f => f.dataset.filter === cat) || {}).textContent || "";
+    const titleEl = dialog.querySelector('[data-lb-title]');
+    const metaEl = dialog.querySelector('[data-lb-meta]');
+    const liveEl = dialog.querySelector('[data-lb-live]');
+    const mediaWrap = dialog.querySelector('[data-lb-media]');
+    const thumbsWrap = dialog.querySelector('[data-lb-thumbs]');
+    const closeBtn = dialog.querySelector('[data-lb-close]');
+    const prevBtn = dialog.querySelector('[data-lb-prev]');
+    const nextBtn = dialog.querySelector('[data-lb-next]');
+    const stageEl = dialog.querySelector('.lb-stage');
 
-    count.textContent = `${works.length} project${works.length === 1 ? "" : "s"}`;
+    let currentProject = null;
+    let currentIndex = 0;
+    let returnFocusEl = null;
 
-    works.forEach((w, i) => { w.dataset.n = i; });
-    const grid = works[0].parentElement;
-    const comparers = {
-      mine: (a, b) => a.dataset.n - b.dataset.n,
-      az: (a, b) => (a.dataset.title || "").localeCompare(b.dataset.title || "", undefined, { sensitivity: "base", numeric: true }),
-      za: (a, b) => (b.dataset.title || "").localeCompare(a.dataset.title || "", undefined, { sensitivity: "base", numeric: true })
-    };
+    function teardownMedia() {
+      if (mediaWrap) mediaWrap.innerHTML = '';
+    }
 
-    const toolrow = document.createElement("div");
-    toolrow.className = "toolrow";
-    count.before(toolrow);
-    toolrow.append(count);
-    const sortbar = document.createElement("div");
-    sortbar.className = "sortbar";
-    sortbar.innerHTML = '<label for="sort">Sort by</label><div class="selectwrap"><select id="sort"><option value="mine">Curated</option><option value="az">A to Z</option><option value="za">Z to A</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>';
-    toolrow.append(sortbar);
-    const sorter = sortbar.querySelector("select");
+    function renderFrame(index) {
+      if (!currentProject || !currentProject.frames.length) return;
+      const total = currentProject.frames.length;
+      currentIndex = ((index % total) + total) % total;
+      const frame = currentProject.frames[currentIndex];
 
-    const emptyBox = document.createElement("div");
-    emptyBox.className = "grid-empty";
-    emptyBox.hidden = true;
-    emptyBox.innerHTML =
-      '<h3></h3>' +
-      '<p>New projects for this category are currently being prepared and will be uploaded soon.</p>' +
-      '<button type="button" class="btn btn-primary" data-reset-filter>View all projects</button>';
-    grid.append(emptyBox);
-    const emptyHeading = emptyBox.querySelector("h3");
-    emptyBox.querySelector("[data-reset-filter]").addEventListener("click", () => {
-      filters.find(b => b.dataset.filter === "all")?.click();
-    });
+      teardownMedia();
 
-    const applySort = () => {
-      [...works].sort(comparers[sorter.value]).forEach(w => grid.insertBefore(w, emptyBox));
-    };
-    sorter.addEventListener("change", applySort);
-    applySort();
-
-    works.forEach((w, idx) => {
-      const strong = w.querySelector("strong");
-      const small = w.querySelector("small");
-      if (strong) strong.textContent = w.dataset.title || "";
-      if (small) small.textContent = labelOf(w.dataset.cat);
-      if (w.dataset.video) {
-        const badge = document.createElement("span");
-        badge.className = "play";
-        badge.setAttribute("aria-hidden", "true");
-        badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
-        w.querySelector(".thumb").append(badge);
-      }
-      if (!w.dataset.img) return;
-      const img = new Image();
-      img.src = w.dataset.img;
-      img.alt = "";
-      img.loading = idx < 4 ? "eager" : "lazy";
-      img.decoding = "async";
-      if (w.dataset.pos) img.style.objectPosition = w.dataset.pos;
-      img.addEventListener("error", () => img.remove());
-      w.querySelector(".thumb").append(img);
-    });
-
-    filters.forEach(btn => btn.addEventListener("click", () => {
-      let n = 0;
-      filters.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      works.forEach(w => {
-        const show = btn.dataset.filter === "all" || w.dataset.cat === btn.dataset.filter;
-        w.hidden = !show;
-        if (show) n++;
-      });
-      count.textContent = `${n} project${n === 1 ? "" : "s"}`;
-      if (n === 0) {
-        emptyHeading.textContent = `${btn.textContent.trim()} — coming soon`;
-        emptyBox.hidden = false;
-      } else {
-        emptyBox.hidden = true;
-      }
-    }));
-
-    const wanted = new URLSearchParams(location.search).get("category");
-    const start = filters.find(b => b.dataset.filter === wanted);
-    if (start) start.click();
-
-    // ---- VIEWER: View Transitions morph + 1:1 rubber-band swipe + scroll lock ----
-    const stage = dlg.querySelector(".v-stage");
-    const slot = dlg.querySelector(".v-slide");
-    const thumbsBox = dlg.querySelector(".v-thumbs");
-    const prevBtn = dlg.querySelector(".v-prev");
-    const nextBtn = dlg.querySelector(".v-next");
-    const counter = dlg.querySelector(".v-count");
-    const metaEl = dlg.querySelector(".v-meta");
-    const canMorph = () => "startViewTransition" in document && !prefersReduced();
-
-    let slides = [];
-    let current = 0;
-    let source = null;
-
-    const show = (n, animate) => {
-      current = (n + slides.length) % slides.length;
-      const s = slides[current];
-      let el;
-
-      if (s.video) {
-        const isFile = /\.(mp4|webm|mov)(\?|$)/i.test(s.video);
-        el = document.createElement(isFile ? "video" : "iframe");
-        el.src = s.video;
-        if (isFile) {
-          el.controls = true;
-          el.playsInline = true;
-          el.preload = "metadata";
-          if (s.thumb) el.poster = s.thumb;
+      if (frame.type === 'video' && frame.videoUrl) {
+        if (/\.(mp4|webm|ogg)(\?|$)/i.test(frame.videoUrl)) {
+          const vid = document.createElement('video');
+          vid.className = 'lb-video-frame';
+          vid.src = frame.videoUrl;
+          if (frame.poster) vid.poster = frame.poster;
+          vid.controls = true;
+          vid.playsInline = true;
+          mediaWrap.appendChild(vid);
         } else {
-          el.title = source.dataset.title;
-          el.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
-          el.allowFullscreen = true;
-          el.referrerPolicy = "strict-origin-when-cross-origin";
+          const iframe = document.createElement('iframe');
+          iframe.className = 'lb-video-frame';
+          iframe.src = frame.videoUrl;
+          iframe.title = frame.alt || currentProject.title;
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          mediaWrap.appendChild(iframe);
         }
-        const [rw, rh] = (source.dataset.ratio || "16/9").split("/").map(Number);
-        el.classList.add("is-video");
-        el.style.setProperty("--rw", rw || 16);
-        el.style.setProperty("--rh", rh || 9);
-      } else if (s.src) {
-        el = new Image();
-        el.src = s.src;
-        el.alt = `${source.dataset.title || "Project"} — slide ${current + 1} of ${slides.length}`;
-        el.decoding = "async";
-        el.draggable = false;
-        el.addEventListener("error", () => {
-          const note = document.createElement("p");
-          note.className = "v-missing";
-          note.textContent = "This image could not be loaded.";
-          el.replaceWith(note);
-        });
       } else {
-        el = document.createElement("div");
-        el.className = "v-ph";
-        el.setAttribute("style", source.getAttribute("style") || "");
+        const img = document.createElement('img');
+        img.src = frame.src;
+        img.alt = frame.alt || currentProject.title;
+        img.decoding = 'async';
+        mediaWrap.appendChild(img);
       }
 
-      if (animate && !prefersReduced()) el.classList.add("fade-in");
-      slot.replaceChildren(el);
-      counter.textContent = `${current + 1} / ${slides.length}`;
-      thumbsBox.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", String(k === current)));
-    };
-
-    const buildSlides = w => {
-      const list = [];
-      if (w.dataset.video) list.push({ video: w.dataset.video, thumb: w.dataset.img });
-      else if (w.dataset.img) list.push({ src: w.dataset.img, thumb: w.dataset.img });
-      (w.dataset.more || "").split(",").map(s => s.trim()).filter(Boolean).forEach(src => list.push({ src, thumb: src }));
-      return list.length ? list : [{}];
-    };
-
-    const openViewer = (w, instant) => {
-      source = w;
-      slides = buildSlides(w);
-      const many = slides.length > 1;
-
-      thumbsBox.replaceChildren(...(many ? slides.map((s, k) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.setAttribute("aria-label", `Show item ${k + 1}`);
-        if (s.thumb) {
-          const t = new Image();
-          t.src = s.thumb;
-          t.alt = "";
-          t.loading = "lazy";
-          t.addEventListener("error", () => t.remove());
-          b.append(t);
-        }
-        b.addEventListener("click", () => show(k, true));
-        return b;
-      }) : []));
-
-      prevBtn.hidden = nextBtn.hidden = counter.hidden = thumbsBox.hidden = !many;
-      dlg.querySelector("h2").textContent = w.dataset.title || "";
-      metaEl.textContent = w.dataset.meta || "";
-      metaEl.hidden = !w.dataset.meta;
-      dlg.querySelector(".v-desc").textContent = w.dataset.desc || "";
-      show(0, false);
-      document.documentElement.classList.add("modal-open");
-
-      if (!canMorph() || instant) {
-        dlg.classList.add("pop");
-        dlg.showModal();
-        return;
+      if (metaEl) {
+        metaEl.textContent = `${currentProject.client} · Frame ${currentIndex + 1} of ${total}`;
       }
+      if (liveEl) {
+        liveEl.textContent = `Showing frame ${currentIndex + 1} of ${total}: ${frame.alt || currentProject.title}`;
+      }
+      if (prevBtn) prevBtn.hidden = total <= 1;
+      if (nextBtn) nextBtn.hidden = total <= 1;
 
-      const thumb = w.querySelector(".thumb");
-      thumb.style.viewTransitionName = "project";
-      document.startViewTransition(() => {
-        thumb.style.viewTransitionName = "";
-        dlg.showModal();
-        if (slot.firstElementChild) slot.firstElementChild.style.viewTransitionName = "project";
-      }).finished.finally(() => {
-        if (slot.firstElementChild) slot.firstElementChild.style.viewTransitionName = "";
-      });
-    };
-
-    const closeViewer = () => {
-      if (!dlg.open) return;
-      if (!canMorph() || !source) { dlg.close(); return; }
-
-      const thumb = source.querySelector(".thumb");
-      const el = slot.firstElementChild;
-      if (el) el.style.viewTransitionName = "project";
-      document.startViewTransition(() => {
-        if (el) el.style.viewTransitionName = "";
-        dlg.close();
-        thumb.style.viewTransitionName = "project";
-      }).finished.finally(() => { thumb.style.viewTransitionName = ""; });
-    };
-
-    works.forEach(w => w.addEventListener("click", () => openViewer(w)));
-
-    // Direct-transform card tilt (mouse + fine pointer only; no CSS variable inheritance)
-    works.forEach(w => {
-      w.addEventListener("pointermove", e => {
-        if (e.pointerType !== "mouse" || prefersReduced() || document.documentElement.classList.contains("lite") || !finePointer()) return;
-        const r = w.getBoundingClientRect();
-        const ry = (((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2);
-        const rx = ((0.5 - (e.clientY - r.top) / r.height) * 7).toFixed(2);
-        w.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.028)`;
-      });
-      w.addEventListener("pointerleave", () => { w.style.transform = ""; });
-    });
-
-    prevBtn.addEventListener("click", () => show(current - 1, true));
-    nextBtn.addEventListener("click", () => show(current + 1, true));
-    dlg.querySelector(".v-close").addEventListener("click", closeViewer);
-    dlg.addEventListener("click", e => { if (e.target === dlg) closeViewer(); });
-    dlg.addEventListener("cancel", e => { e.preventDefault(); closeViewer(); });
-    dlg.addEventListener("animationend", e => { if (e.target === dlg) dlg.classList.remove("pop"); });
-    dlg.addEventListener("close", () => {
-      document.documentElement.classList.remove("modal-open");
-      slot.replaceChildren();
-    });
-
-    dlg.addEventListener("keydown", e => {
-      if (slides.length < 2) return;
-      if (e.key === "ArrowRight") show(current + 1, true);
-      if (e.key === "ArrowLeft") show(current - 1, true);
-    });
-
-    // Safe ?open=N deep link (guards empty string)
-    const openParam = new URLSearchParams(location.search).get("open");
-    if (openParam !== null && openParam.trim() !== "") {
-      const idx = Number(openParam);
-      if (Number.isInteger(idx) && works[idx]) {
-        works[idx].scrollIntoView({ block: "center" });
-        setTimeout(() => openViewer(works[idx], true), 200);
+      if (thumbsWrap) {
+        thumbsWrap.querySelectorAll('button').forEach((btn, i) => {
+          btn.classList.toggle('active', i === currentIndex);
+          btn.setAttribute('aria-current', i === currentIndex ? 'true' : 'false');
+        });
       }
     }
 
-    // Prevent wheel scroll chaining behind open viewer
-    stage.addEventListener("wheel", e => e.preventDefault(), { passive: false });
+    function open(project, startIdx = 0, triggerEl = null) {
+      if (!project || !project.frames || !project.frames.length) return;
+      currentProject = project;
+      returnFocusEl = triggerEl || document.activeElement;
 
-    // 1:1 interactive swipe with velocity commit + Apple rubber-band damping
-    let swipe = null;
-    const rubberband = (d, dim, c = 0.45) => (d * dim * c) / (dim + c * Math.abs(d));
-
-    stage.addEventListener("pointerdown", e => {
-      if (swipe || e.target.closest("button, video, iframe")) return;
-      swipe = { id: e.pointerId, x0: e.clientX, t0: performance.now(), dx: 0, moved: false };
-    });
-
-    stage.addEventListener("pointermove", e => {
-      if (!swipe || e.pointerId !== swipe.id) return;
-      const el = slot.firstElementChild;
-      if (!el) return;
-      swipe.dx = e.clientX - swipe.x0;
-      if (!swipe.moved && Math.abs(swipe.dx) > 8) {
-        swipe.moved = true;
-        stage.setPointerCapture(e.pointerId);
+      if (titleEl) titleEl.textContent = project.title;
+      if (thumbsWrap) {
+        thumbsWrap.innerHTML = '';
+        project.frames.forEach((f, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `View frame ${idx + 1}`);
+          const img = document.createElement('img');
+          img.src = f.poster || f.src;
+          img.alt = '';
+          img.loading = 'lazy';
+          btn.appendChild(img);
+          btn.addEventListener('click', () => renderFrame(idx));
+          thumbsWrap.appendChild(btn);
+        });
       }
-      if (swipe.moved) {
-        const offset = slides.length > 1 ? swipe.dx : rubberband(swipe.dx, stage.clientWidth || 400);
-        el.style.transition = "none";
-        el.style.transform = `translateX(${offset}px)`;
-      }
-    });
 
-    const endSwipe = e => {
-      if (!swipe || e.pointerId !== swipe.id) return;
-      const { dx, t0, moved } = swipe;
-      swipe = null;
-      const el = slot.firstElementChild;
-      if (!moved || !el) return;
-      const velocity = Math.abs(dx) / Math.max(1, performance.now() - t0);
-      if (slides.length > 1 && (Math.abs(dx) > 55 || velocity > 0.22)) {
-        show(current + (dx < 0 ? 1 : -1), true);
-      } else {
-        el.style.transition = "transform 280ms cubic-bezier(0.23, 1, 0.32, 1)";
-        el.style.transform = "";
-        setTimeout(() => { if (el) el.style.transition = ""; }, 300);
-      }
-    };
-    stage.addEventListener("pointerup", endSwipe);
-    stage.addEventListener("pointercancel", endSwipe);
-  }
-
-  // PORTFOLIO PAGE: case study cards
-  const CASE_STUDIES = [
-    { href: "case-carton-dieline.html", meta: "Kooka Paper | Workflow automation", title: "Automating Carton Dieline Creation", text: "An Illustrator tool that generates complete carton dielines from a few measurements.", tag: "10+ min to under 1 min" },
-    { href: "case-hasmadi-ecommerce.html", meta: "Hasmadi Textile | 2022 to 2023", title: "E-commerce Website Development", text: "Built and managed the company's WordPress online store, from hosting setup to payment integration.", tag: "WordPress" },
-    { href: "case-portfolio-website.html", meta: "Personal branding | 2026", title: "Personal Portfolio Website", text: "Designed and built this portfolio around a recruiter-focused, structured browsing experience.", tag: "HTML, CSS, JavaScript" }
-  ];
-
-  const filtersBar = document.querySelector(".filters");
-  if (filtersBar && document.querySelector(".lead")) {
-    const wrap = document.createElement("div");
-    wrap.innerHTML =
-      '<h2 class="sub-title" id="case-studies">Case studies</h2><div class="case-grid">' +
-      CASE_STUDIES.map(c =>
-        `<a class="box hov draw case-card" href="${c.href}"><small>${c.meta}</small><h3>${c.title}</h3><p>${c.text}</p><span class="tag">${c.tag}</span><span class="go">Read case study <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></a>`
-      ).join("") +
-      '</div><h2 class="sub-title">All work</h2>';
-    filtersBar.before(...wrap.childNodes);
-    if (location.hash === "#case-studies") document.getElementById("case-studies").scrollIntoView();
-  }
-
-  // ---------------------------------------------------------------
-  // TOP BAR + INSTANT KEYBOARD SEARCH PALETTE + INTERRUPTIBLE TOAST
-  // ---------------------------------------------------------------
-  const CAT_LABEL = { "branding-packaging": "Branding & packaging", "commercial": "Commercial", "marketing-social": "Marketing & social", "multimedia": "Multimedia & motion", "exhibition-print": "Exhibition & print", "personal-artwork": "Personal artwork" };
-  const EMAIL = "fathiafiqdesign@gmail.com";
-  const SVG_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
-
-  const toast = msg => {
-    document.querySelector(".toast")?.remove();
-    const t = document.createElement("div");
-    t.className = "toast";
-    t.setAttribute("role", "status");
-    t.setAttribute("aria-live", "polite");
-    t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    t.append(msg);
-    document.body.append(t);
-    setTimeout(() => t.classList.add("out"), 2400);
-    setTimeout(() => t.remove(), 2700);
-  };
-
-  const sideEl = document.querySelector(".sidebar");
-  if (sideEl) {
-    const isMac = /Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform || navigator.userAgent);
-    const bar = document.createElement("header");
-    bar.className = "topbar";
-    bar.innerHTML =
-      `<button class="search-pill" type="button" aria-label="Search the site">${SVG_SEARCH}<span>Search projects, pages…</span><kbd>${isMac ? "⌘ K" : "Ctrl K"}</kbd></button>` +
-      '<div class="tb-right"><span class="status"><i></i>Open to opportunities</span><a class="btn btn-primary tb-btn" href="contact.html">Let\'s talk</a></div>';
-    sideEl.after(bar);
-
-    // Subtle mobile footer socials strip (restores socials on mobile without cluttering desktop)
-    const mainEl = document.querySelector(".main");
-    if (mainEl && !document.body.classList.contains("page-contact")) {
-      const ms = document.createElement("footer");
-      ms.className = "mobile-socials";
-      ms.innerHTML =
-        '<span>© 2026 Fathi Afiq</span>' +
-        '<div class="ms-links">' +
-        '<a href="https://www.behance.net/fathiafiq" target="_blank" rel="noopener">Behance</a>' +
-        '<a href="https://www.linkedin.com/in/fathi-afiq-fv97/" target="_blank" rel="noopener">LinkedIn</a>' +
-        '<a href="https://www.instagram.com/fathii_afiiq/" target="_blank" rel="noopener">Instagram</a>' +
-        '</div>';
-      mainEl.append(ms);
+      document.documentElement.classList.add('modal-open');
+      if (!dialog.open) dialog.showModal();
+      renderFrame(startIdx);
+      if (closeBtn) closeBtn.focus();
     }
 
-    const palette = document.createElement("dialog");
-    palette.className = "palette";
-    palette.setAttribute("aria-label", "Search");
-    palette.innerHTML =
-      `<div class="pal-top">${SVG_SEARCH}<input type="text" placeholder="Search projects, pages, case studies…" aria-label="Search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="pal-list" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>` +
-      '<div class="pal-list" id="pal-list" role="listbox" aria-label="Search results"></div>' +
-      '<div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd>move</span><span><kbd>Enter</kbd>open</span><span><kbd>Esc</kbd>close</span></div>';
-    document.body.append(palette);
-
-    const input = palette.querySelector("input");
-    const list = palette.querySelector(".pal-list");
-
-    const PAGES = [
-      { label: "Home", href: "index.html", kw: "home start" },
-      { label: "About", href: "about.html", kw: "about me profile who" },
-      { label: "Resume", href: "resume.html", kw: "resume cv experience education skills languages certificates" },
-      { label: "Portfolio", href: "portfolio.html", kw: "portfolio work projects artwork gallery" },
-      { label: "Contact", href: "contact.html", kw: "contact email hire talk" }
-    ];
-    const ACTIONS = [
-      { label: "Copy email address", kw: "email copy mail contact", run: () => { navigator.clipboard?.writeText(EMAIL).then(() => toast("Email address copied"), () => toast(EMAIL)); } },
-      { label: "Open Behance", kw: "behance social", href: "https://www.behance.net/fathiafiq", external: true },
-      { label: "Open LinkedIn", kw: "linkedin social", href: "https://www.linkedin.com/in/fathi-afiq-fv97/", external: true },
-      { label: "Open Instagram", kw: "instagram social", href: "https://www.instagram.com/fathii_afiiq/", external: true }
-    ];
-
-    const effectsAction = () => {
-      const isLite = document.documentElement.classList.contains("lite");
-      return {
-        label: isLite ? "Use full effects" : "Use lighter effects",
-        kw: "effects lite full performance slow smooth animation blur",
-        run: () => {
-          document.documentElement.classList.toggle("lite", !isLite);
-          try { localStorage.setItem("fa-lite", isLite ? "0" : "1"); } catch {}
-          toast(isLite ? "Full effects on" : "Lighter effects on");
-        }
-      };
-    };
-
-    let projectsPromise;
-    const loadProjects = () => projectsPromise || (projectsPromise = (async () => {
-      let cards = [...document.querySelectorAll(".work")];
-      if (!cards.length) {
-        try {
-          const r = await fetch("portfolio.html");
-          cards = [...new DOMParser().parseFromString(await r.text(), "text/html").querySelectorAll(".work")];
-        } catch { return []; }
+    function close() {
+      teardownMedia();
+      if (dialog.open) dialog.close();
+      document.documentElement.classList.remove('modal-open');
+      if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
+        returnFocusEl.focus();
       }
-      return cards.map((c, i) => ({ title: c.dataset.title || "", cat: CAT_LABEL[c.dataset.cat] || "", n: Number(c.dataset.n ?? i) }));
-    })());
+    }
 
-    let items = [];
-    let active = 0;
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (prevBtn) prevBtn.addEventListener('click', () => renderFrame(currentIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderFrame(currentIndex + 1));
 
-    const mark = () => {
-      const rows = [...list.querySelectorAll(".pal-item")];
-      if (!rows.length) {
-        input.removeAttribute("aria-activedescendant");
-        return;
-      }
-      rows.forEach((el, k) => {
-        el.setAttribute("aria-selected", String(k === active));
-        if (k === active) { el.scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", el.id); }
-      });
-    };
-
-    const choose = item => {
-      palette.close();
-      if (item.run) return item.run();
-      if (item.external) { window.open(item.href, "_blank", "noopener"); return; }
-      const card = item.n !== undefined && (document.querySelector(`.work[data-n="${item.n}"]`) || document.querySelectorAll(".work")[item.n]);
-      if (card) { card.click(); return; }
-      location.href = item.href;
-    };
-
-    const render = async q => {
-      const projects = await loadProjects();
-      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-      const hit = text => terms.every(t => text.toLowerCase().includes(t));
-      const groups = [
-        ["Pages", PAGES.filter(p => hit(p.label + " " + p.kw)).map(p => ({ label: p.label, meta: "Page", href: p.href }))],
-        ["Case studies", CASE_STUDIES.filter(c => hit(c.title + " " + c.meta + " " + c.tag)).map(c => ({ label: c.title, meta: c.meta, href: c.href }))],
-        ["Projects", (terms.length ? projects.filter(p => hit(p.title + " " + p.cat)) : projects.slice(0, 5)).slice(0, 8).map(p => ({ label: p.title, meta: p.cat, href: `portfolio.html?open=${p.n}`, n: p.n }))],
-        ["Quick actions", [...ACTIONS, effectsAction()].filter(a => hit(a.label + " " + a.kw))]
-      ].filter(([, arr]) => arr.length);
-
-      items = [];
-      list.replaceChildren();
-      if (!groups.length) {
-        input.removeAttribute("aria-activedescendant");
-        const empty = document.createElement("p");
-        empty.className = "pal-empty";
-        empty.textContent = `No results for "${q}"`;
-        list.append(empty);
-        return;
-      }
-      groups.forEach(([title, arr], gIdx) => {
-        const grp = document.createElement("div");
-        grp.setAttribute("role", "group");
-        const hId = `pal-g-${gIdx}`;
-        grp.setAttribute("aria-labelledby", hId);
-
-        const h = document.createElement("div");
-        h.className = "pal-h";
-        h.id = hId;
-        h.textContent = title;
-        grp.append(h);
-
-        arr.forEach(item => {
-          const row = document.createElement("div");
-          row.className = "pal-item";
-          row.id = "pal-" + items.length;
-          row.setAttribute("role", "option");
-          const t = document.createElement("span"); t.className = "t"; t.textContent = item.label;
-          const m = document.createElement("span"); m.className = "m"; m.textContent = item.meta || "";
-          row.append(t, m);
-          const idx = items.length;
-          row.addEventListener("click", () => choose(item));
-          row.addEventListener("pointermove", () => { if (active !== idx) { active = idx; mark(); } });
-          grp.append(row);
-          items.push(item);
-        });
-        list.append(grp);
-      });
-      active = 0;
-      mark();
-    };
-
-    const openSearch = (fromKeyboard = false) => {
-      if (palette.open) return;
-      palette.classList.toggle("instant", fromKeyboard);
-      document.documentElement.classList.add("modal-open");
-      palette.showModal();
-      input.value = "";
-      render("");
-      input.focus();
-    };
-
-    bar.querySelector(".search-pill").addEventListener("click", () => openSearch(false));
-    input.addEventListener("input", () => render(input.value));
-    input.addEventListener("keydown", e => {
-      if (!items.length) return;
-      if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, items.length - 1); mark(); }
-      if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); mark(); }
-      if (e.key === "Enter" && items[active]) { e.preventDefault(); choose(items[active]); }
-    });
-    palette.addEventListener("click", e => { if (e.target === palette) palette.close(); });
-    palette.addEventListener("close", () => {
-      if (!document.querySelector("dialog[open]")) document.documentElement.classList.remove("modal-open");
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
     });
 
-    document.addEventListener("keydown", e => {
-      const ae = document.activeElement;
-      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName || "") || ae?.isContentEditable;
-      const openK = e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey) && !e.altKey;
-      const openSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !document.querySelector("dialog[open]");
-      if (openK || openSlash) {
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        openSearch(true);
+        renderFrame(currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        renderFrame(currentIndex + 1);
+      } else if (e.key === 'Tab') {
+        const focusables = Array.from(
+          dialog.querySelectorAll('button:not([hidden]), a[href], [tabindex]:not([tabindex="-1"])')
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
+
+    // 1:1 horizontal touch swipe (without hijacking vertical scroll)
+    if (stageEl) {
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+      stageEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        startX = e.clientX;
+        startY = e.clientY;
+        tracking = true;
+      }, { passive: true });
+
+      stageEl.addEventListener('pointerup', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          renderFrame(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+        }
+      }, { passive: true });
+    }
+
+    const api = { open, close };
+    window.openProjectLightbox = open;
+    return api;
   }
 
-  // SCROLL TIMELINES: leaf .tl-fill transform: scaleY() (zero subtree style recalc)
-  const timelines = [...document.querySelectorAll(".tl")];
-  if (timelines.length) {
-    const still = prefersReduced();
-    const reached = new Map(timelines.map(tl => [tl, 0]));
-    let queued = false;
+  /* ========================================================================
+     5. STUDIO VAULT — MOTHER STAGE + FROSTED FOLDERS + 17-PROJECT TOGGLE
+     ======================================================================== */
+  function initStudioVault(lightbox) {
+    const vaults = document.querySelectorAll('[data-vault]');
+    if (!vaults.length || !window.PORTFOLIO_DATA) return;
 
-    const fills = new Map();
-    timelines.forEach(tl => {
-      tl.querySelectorAll(".tl-group").forEach(g => {
-        const line = document.createElement("span");
-        line.className = "tl-fill";
-        line.setAttribute("aria-hidden", "true");
-        g.prepend(line);
-        fills.set(g, line);
-      });
-    });
+    vaults.forEach((vault) => {
+      const mode = vault.dataset.vaultMode || 'curated';
+      const allFolders = window.PORTFOLIO_DATA.folders.filter((f) =>
+        mode === 'full' ? true : !f.incoming
+      );
 
-    const update = () => {
-      queued = false;
-      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      const pathEl = vault.querySelector('[data-vault-path]');
+      const motherStage = vault.querySelector('[data-mother-stage]');
+      const motherViewport = vault.querySelector('[data-mother-viewport]');
+      const subPills = vault.querySelector('[data-subproject-pills]');
+      const motherClient = vault.querySelector('[data-mother-client]');
+      const motherTitle = vault.querySelector('[data-mother-title]');
+      const storyGrid = vault.querySelector('[data-story-grid]');
+      const tagRow = vault.querySelector('[data-tag-row]');
+      const filmstrip = vault.querySelector('[data-mother-filmstrip]');
+      const filmstripHead = vault.querySelector('[data-filmstrip-head]');
+      const foldersGrid = vault.querySelector('[data-folders-grid]');
+      const allProjectsGrid = vault.querySelector('[data-all-projects-grid]');
 
-      timelines.forEach(tl => {
-        const r = tl.getBoundingClientRect();
-        let p = (innerHeight * 0.78 - r.top) / r.height;
-        if (still || atBottom) p = 1;
-        p = Math.max(reached.get(tl), Math.min(1, Math.max(0, p)));
-        reached.set(tl, p);
+      let activeCat = 'all';
+      let activeView = 'folders'; // 'folders' | 'projects'
+      let activeFolder = allFolders[0];
+      let activeProjectIdx = 0;
+      let activeFrameIdx = 0;
 
-        const reach = p * tl.offsetHeight;
-        tl.querySelectorAll(".tl-group").forEach(g => {
-          const f = Math.min(1, Math.max(0, (reach - g.offsetTop) / g.offsetHeight));
-          const line = fills.get(g);
-          if (line) line.style.transform = `scaleY(${f})`;
-          if (still || g.offsetTop + 10 <= reach) g.classList.add("on");
+      function renderMotherViewport(project, frameIdx) {
+        if (!motherViewport) return;
+        const frames = project.frames || [];
+        motherViewport.innerHTML = '';
+
+        const badge = document.createElement('span');
+        badge.className = 'mother-badge mono';
+        badge.textContent = activeFolder.badge;
+        motherViewport.appendChild(badge);
+
+        if (!frames.length) {
+          const empty = document.createElement('div');
+          empty.className = 'mother-empty';
+          empty.innerHTML = `<span class="mono" style="color:var(--accent-hot)">${project.year} · INCOMING UPLOAD</span><strong>${project.title}</strong><p style="max-width:38ch;font-size:14px">${project.deliverable}</p>`;
+          motherViewport.appendChild(empty);
+          return;
+        }
+
+        activeFrameIdx = Math.max(0, Math.min(frameIdx, frames.length - 1));
+        const frame = frames[activeFrameIdx];
+
+        const mediaBtn = document.createElement('button');
+        mediaBtn.type = 'button';
+        mediaBtn.className = 'mother-media-btn';
+        mediaBtn.setAttribute('aria-label', `Zoom ${project.title} fullscreen`);
+        const img = document.createElement('img');
+        img.src = frame.poster || frame.src;
+        img.alt = frame.alt || project.title;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        mediaBtn.appendChild(img);
+        mediaBtn.addEventListener('click', () => {
+          if (lightbox) lightbox.open(project, activeFrameIdx, mediaBtn);
+        });
+        motherViewport.appendChild(mediaBtn);
+
+        const counter = document.createElement('span');
+        counter.className = 'mother-counter mono';
+        counter.textContent = `FRAME ${String(activeFrameIdx + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`;
+        motherViewport.appendChild(counter);
+
+        const zoomBtn = document.createElement('button');
+        zoomBtn.type = 'button';
+        zoomBtn.className = 'mother-zoom-btn mono';
+        zoomBtn.textContent = frame.type === 'video' ? 'PLAY REEL ⤢' : 'ZOOM ⤢';
+        zoomBtn.addEventListener('click', () => {
+          if (lightbox) lightbox.open(project, activeFrameIdx, zoomBtn);
+        });
+        motherViewport.appendChild(zoomBtn);
+
+        if (filmstrip) {
+          filmstrip.querySelectorAll('button').forEach((b, i) =>
+            b.classList.toggle('active', i === activeFrameIdx)
+          );
+        }
+      }
+
+      function renderProjectInMother(folder, projIdx) {
+        activeFolder = folder;
+        activeProjectIdx = projIdx;
+        const project = folder.projects[projIdx] || folder.projects[0];
+        if (!project) return;
+
+        if (pathEl) pathEl.textContent = folder.path;
+        if (motherClient) motherClient.textContent = `${project.client} · ${project.year}`;
+        if (motherTitle) motherTitle.textContent = project.title;
+
+        // Sub-project pill tabs when folder merges multiple projects
+        if (subPills) {
+          if (folder.projects.length > 1) {
+            subPills.hidden = false;
+            subPills.innerHTML = '';
+            folder.projects.forEach((p, idx) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = p.title.split('—')[0].trim();
+              b.setAttribute('aria-pressed', String(idx === projIdx));
+              b.addEventListener('click', () => renderProjectInMother(folder, idx));
+              subPills.appendChild(b);
+            });
+          } else {
+            subPills.hidden = true;
+            subPills.innerHTML = '';
+          }
+        }
+
+        // Standardized storytelling <dl>
+        if (storyGrid) {
+          storyGrid.innerHTML = `
+            <div class="story-row"><dt>Brief</dt><dd>${project.brief}</dd></div>
+            <div class="story-row"><dt>Role</dt><dd><strong>${project.role}</strong></dd></div>
+            <div class="story-row"><dt>Approach</dt><dd>${project.approach}</dd></div>
+          `;
+        }
+
+        if (tagRow) {
+          tagRow.innerHTML = (project.tags || [])
+            .map((t) => `<span class="tag-chip">${t}</span>`)
+            .join('');
+        }
+
+        // Horizontally scrollable snap filmstrip
+        if (filmstrip && filmstripHead) {
+          filmstrip.innerHTML = '';
+          if (project.frames.length > 0) {
+            filmstripHead.hidden = false;
+            project.frames.forEach((f, idx) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              if (idx === 0) btn.classList.add('active');
+              btn.setAttribute('aria-label', `Preview frame ${idx + 1} of ${project.frames.length}`);
+              const im = document.createElement('img');
+              im.src = f.poster || f.src;
+              im.alt = '';
+              im.loading = 'lazy';
+              im.decoding = 'async';
+              btn.appendChild(im);
+              btn.addEventListener('click', () => renderMotherViewport(project, idx));
+              filmstrip.appendChild(btn);
+            });
+          } else {
+            filmstripHead.hidden = true;
+          }
+        }
+
+        renderMotherViewport(project, 0);
+
+        // Highlight active frosted folder card
+        if (foldersGrid) {
+          foldersGrid.querySelectorAll('.glass-folder').forEach((card) => {
+            const isAct = card.dataset.folderId === folder.id;
+            card.classList.toggle('active', isAct);
+            const st = card.querySelector('[data-folder-state]');
+            if (st) st.textContent = isAct ? 'ACTIVE' : 'LOAD ↑';
+          });
+        }
+      }
+
+      function renderFolders() {
+        if (!foldersGrid) return;
+        foldersGrid.innerHTML = '';
+        const visible = allFolders.filter((f) => activeCat === 'all' || f.cat === activeCat);
+
+        visible.forEach((folder) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'glass-folder' + (folder.id === activeFolder.id ? ' active' : '');
+          btn.dataset.folderId = folder.id;
+
+          const sheetsHtml = folder.previewFrames.length
+            ? `
+              <div class="folder-sheets" aria-hidden="true">
+                ${folder.previewFrames[2] ? `<div class="sheet sheet-3"><img src="${folder.previewFrames[2]}" alt="" loading="lazy" decoding="async"></div>` : ''}
+                ${folder.previewFrames[1] ? `<div class="sheet sheet-2"><img src="${folder.previewFrames[1]}" alt="" loading="lazy" decoding="async"></div>` : ''}
+                ${folder.previewFrames[0] ? `<div class="sheet sheet-1"><img src="${folder.previewFrames[0]}" alt="" loading="lazy" decoding="async"></div>` : ''}
+              </div>
+            `
+            : '';
+
+          btn.innerHTML = `
+            <div class="folder-shell">
+              <div class="folder-back"><span class="folder-tab">${folder.tabLabel}</span></div>
+              ${sheetsHtml}
+              <div class="folder-front">
+                <div class="folder-front-top mono"><span>${folder.clientTag}</span><span>${folder.countLabel}</span></div>
+                <div>
+                  <div class="folder-title">${folder.title}</div>
+                  <div class="folder-sub">
+                    <span>${folder.subtitle}</span>
+                    <span class="mono" data-folder-state style="color:var(--accent-hot)">${folder.id === activeFolder.id ? 'ACTIVE' : 'LOAD ↑'}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            renderProjectInMother(folder, 0);
+            if (motherStage) motherStage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+
+          foldersGrid.appendChild(btn);
+        });
+
+        if (visible.length && !visible.some((f) => f.id === activeFolder.id)) {
+          renderProjectInMother(visible[0], 0);
+        }
+      }
+
+      function renderFlatProjects() {
+        if (!allProjectsGrid) return;
+        allProjectsGrid.innerHTML = '';
+        const visibleFolders = allFolders.filter((f) => activeCat === 'all' || f.cat === activeCat);
+
+        visibleFolders.forEach((folder) => {
+          folder.projects.forEach((project) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'project-card';
+            const cover = project.frames[0] ? (project.frames[0].poster || project.frames[0].src) : '';
+
+            card.innerHTML = `
+              <div class="project-card-thumb">
+                ${cover ? `<img src="${cover}" alt="${project.title}" loading="lazy" decoding="async">` : `<div class="mother-empty"><span class="mono">CURATING</span></div>`}
+              </div>
+              <div class="project-card-body">
+                <span class="mono" style="color:var(--accent-hot)">${project.category} · ${project.frames.length || 'INCOMING'}</span>
+                <h4>${project.title}</h4>
+                <p>${project.client}</p>
+              </div>
+            `;
+
+            card.addEventListener('click', () => {
+              if (project.frames.length && lightbox) {
+                lightbox.open(project, 0, card);
+              }
+            });
+            allProjectsGrid.appendChild(card);
+          });
+        });
+      }
+
+      // Discipline filter tabs
+      vault.querySelectorAll('[data-vault-cat]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCat = tab.dataset.vaultCat;
+          vault.querySelectorAll('[data-vault-cat]').forEach((t) =>
+            t.setAttribute('aria-pressed', String(t === tab))
+          );
+          renderFolders();
+          if (allProjectsGrid) renderFlatProjects();
         });
       });
-    };
 
-    const request = () => {
-      if (!queued) { queued = true; requestAnimationFrame(update); }
-    };
-
-    timelines.forEach(tl => tl.classList.add("live"));
-    addEventListener("scroll", request, { passive: true });
-    addEventListener("resize", request);
-    update();
-  }
-
-  // RESUME SKILL CARDS: snappy stagger (35ms) — never leaves boxes half-blank
-  const intros = [...document.querySelectorAll("[data-intro]")];
-  if (intros.length && !prefersReduced() && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        e.target.classList.remove("intro-ready");
-        e.target.classList.add("intro-play");
-        io.unobserve(e.target);
+      // Folders (6) <-> All Projects (17) toggle (portfolio.html)
+      vault.querySelectorAll('[data-vault-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeView = btn.dataset.vaultView;
+          vault.querySelectorAll('[data-vault-view]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn))
+          );
+          const showFlat = activeView === 'projects';
+          if (motherStage) motherStage.hidden = showFlat;
+          if (foldersGrid) foldersGrid.hidden = showFlat;
+          if (allProjectsGrid) {
+            allProjectsGrid.hidden = !showFlat;
+            if (showFlat) renderFlatProjects();
+          }
+        });
       });
-    }, { threshold: 0.12 });
 
-    intros.forEach(card => {
-      card.querySelectorAll(".tool, .bul li, .lvl").forEach((item, i) => item.style.setProperty("--i", i));
-      card.classList.add("intro-ready");
-      io.observe(card);
+      renderFolders();
+      renderProjectInMother(allFolders[0], 0);
     });
   }
 
-  // CONTACT PAGE: blur-masked Copy email morph + unified toast
-  const copyBtn = document.querySelector("[data-copy]");
-  if (copyBtn) {
-    const note = document.querySelector(".copy-note");
-    const defaultLabel = copyBtn.textContent;
-    copyBtn.innerHTML = `<span class="btn-label">${defaultLabel}</span>`;
-    const labelEl = copyBtn.querySelector(".btn-label");
-    let resetTimer = null;
+  /* ========================================================================
+     6. LIVE INTERACTIVE ILLUSTRATOR .JSX CARTON DIELINE SIMULATOR
+     ======================================================================== */
+  function initDielineSimulator() {
+    const sims = document.querySelectorAll('[data-dieline-sim]');
+    if (!sims.length) return;
 
-    const morphLabel = (next, copied) => {
-      copyBtn.classList.add("is-morphing");
-      setTimeout(() => {
-        labelEl.textContent = next;
-        copyBtn.classList.toggle("is-copied", copied);
-        copyBtn.classList.remove("is-morphing");
-      }, 95);
-    };
+    sims.forEach((root) => {
+      const inL = root.querySelector('[data-dim="L"]');
+      const inW = root.querySelector('[data-dim="W"]');
+      const inH = root.querySelector('[data-dim="H"]');
+      const outL = root.querySelector('[data-out="L"]');
+      const outW = root.querySelector('[data-out="W"]');
+      const outH = root.querySelector('[data-out="H"]');
+      const svg = root.querySelector('[data-dieline-svg]');
+      const docName = root.querySelector('[data-ai-doc]');
+      const sheetOut = root.querySelector('[data-sheet-out]');
+      const rulerMax = root.querySelector('[data-ruler-max]');
+      const runBtn = root.querySelector('[data-jsx-run]');
+      if (!inL || !inW || !inH || !svg) return;
 
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(copyBtn.dataset.copy);
-        morphLabel("Copied ✓", true);
-        if (note) note.textContent = "Email address copied.";
-        toast("Email address copied");
-        clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => morphLabel(defaultLabel, false), 2200);
-      } catch {
-        if (note) note.textContent = "Couldn't copy it automatically. Please select the address and copy it.";
+      function draw(pulse = false) {
+        const L = Number(inL.value);
+        const W = Number(inW.value);
+        const H = Number(inH.value);
+        if (outL) outL.textContent = `${L} mm`;
+        if (outW) outW.textContent = `${W} mm`;
+        if (outH) outH.textContent = `${H} mm`;
+
+        const glueTab = 35;
+        const flap = Math.round(W * 0.5);
+        const flatW = glueTab + L + W + L + W;
+        const flatH = flap + H + flap;
+
+        if (docName) docName.textContent = `RSC_${L}x${W}x${H}mm.ai · INTERACTIVE SIMULATOR`;
+        if (sheetOut) sheetOut.textContent = `FLAT SHEET: ${flatW} × ${flatH} mm`;
+        if (rulerMax) rulerMax.textContent = `${flatW} mm`;
+
+        const scale = Math.min(540 / flatW, 222 / flatH);
+        const sG = glueTab * scale;
+        const sL = L * scale;
+        const sW = W * scale;
+        const sH = H * scale;
+        const sF = flap * scale;
+
+        const totalW = sG + sL + sW + sL + sW;
+        const totalH = sF + sH + sF;
+        const ox = (600 - totalW) / 2;
+        const oy = (290 - totalH) / 2;
+
+        const x0 = ox;
+        const x1 = x0 + sG;
+        const x2 = x1 + sL;
+        const x3 = x2 + sW;
+        const x4 = x3 + sL;
+        const x5 = x4 + sW;
+
+        const y0 = oy;
+        const y1 = oy + sF;
+        const y2 = y1 + sH;
+        const bevel = Math.min(10, sG * 0.35);
+        const slot = 2.5;
+
+        svg.innerHTML = `
+          <polygon class="cut-line" points="${x0},${y1 + bevel} ${x1},${y1} ${x1},${y2} ${x0},${y2 - bevel}" />
+          <rect class="cut-line" x="${x1}" y="${y1}" width="${sL}" height="${sH}" />
+          <rect class="cut-line" x="${x2}" y="${y1}" width="${sW}" height="${sH}" />
+          <rect class="cut-line" x="${x3}" y="${y1}" width="${sL}" height="${sH}" />
+          <rect class="cut-line" x="${x4}" y="${y1}" width="${sW}" height="${sH}" />
+          <rect class="cut-line" x="${x1 + slot}" y="${y0}" width="${sL - slot * 2}" height="${sF}" />
+          <rect class="cut-line" x="${x2 + slot}" y="${y0 + 3}" width="${sW - slot * 2}" height="${sF - 3}" />
+          <rect class="cut-line" x="${x3 + slot}" y="${y0}" width="${sL - slot * 2}" height="${sF}" />
+          <rect class="cut-line" x="${x4 + slot}" y="${y0 + 3}" width="${sW - slot * 2}" height="${sF - 3}" />
+          <rect class="cut-line" x="${x1 + slot}" y="${y2}" width="${sL - slot * 2}" height="${sF}" />
+          <rect class="cut-line" x="${x2 + slot}" y="${y2}" width="${sW - slot * 2}" height="${sF - 3}" />
+          <rect class="cut-line" x="${x3 + slot}" y="${y2}" width="${sL - slot * 2}" height="${sF}" />
+          <rect class="cut-line" x="${x4 + slot}" y="${y2}" width="${sW - slot * 2}" height="${sF - 3}" />
+          <line class="crease-line" x1="${x1}" y1="${y1}" x2="${x5}" y2="${y1}" />
+          <line class="crease-line" x1="${x1}" y1="${y2}" x2="${x5}" y2="${y2}" />
+          <line class="crease-line" x1="${x1}" y1="${y1}" x2="${x1}" y2="${y2}" />
+          <line class="crease-line" x1="${x2}" y1="${y1}" x2="${x2}" y2="${y2}" />
+          <line class="crease-line" x1="${x3}" y1="${y1}" x2="${x3}" y2="${y2}" />
+          <line class="crease-line" x1="${x4}" y1="${y1}" x2="${x4}" y2="${y2}" />
+          ${[[x1, y1], [x2, y1], [x3, y1], [x4, y1], [x5, y1], [x1, y2], [x2, y2], [x3, y2], [x4, y2], [x5, y2]]
+            .map(([px, py]) => `<rect class="anchor-pt" x="${px - 2.2}" y="${py - 2.2}" width="4.4" height="4.4" />`)
+            .join('')}
+          <text class="dim-text" x="${x1 + sL / 2}" y="${y1 + sH / 2 + 4}">L ${L}</text>
+          <text class="dim-text" x="${x2 + sW / 2}" y="${y1 + sH / 2 + 4}" fill="#c4b5fd">W ${W}</text>
+          <text class="dim-text" x="${x3 + sL / 2}" y="${y1 + sH / 2 + 4}">L ${L}</text>
+          <text class="dim-text" x="${x4 + sW / 2}" y="${y1 + sH / 2 + 4}" fill="#c4b5fd">W ${W}</text>
+          <text class="dim-text" x="${x5 + 24}" y="${y1 + sH / 2 + 4}" fill="#ff9a00">H ${H}</text>
+        `;
+
+        if (pulse && !prefersReducedMotion() && typeof svg.animate === 'function') {
+          svg.animate(
+            [{ opacity: 0.45, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
+            { duration: 220, easing: 'ease-out' }
+          );
+        }
       }
+
+      [inL, inW, inH].forEach((inp) => inp.addEventListener('input', () => draw(false)));
+      root.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [l, w, h] = btn.dataset.preset.split(',');
+          inL.value = l;
+          inW.value = w;
+          inH.value = h;
+          root.querySelectorAll('[data-preset]').forEach((b) =>
+            b.classList.toggle('active', b === btn)
+          );
+          draw(true);
+        });
+      });
+      if (runBtn) runBtn.addEventListener('click', () => draw(true));
+      draw(false);
     });
   }
-});
+
+  /* ========================================================================
+     7. COPY EMAIL & PRINT RESUME HELPERS
+     ======================================================================== */
+  function initUtilityActions() {
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        const statusEl =
+          btn.closest('section, .wrap')?.querySelector('[data-copy-status]') ||
+          document.querySelector('[data-copy-status]');
+        try {
+          await navigator.clipboard.writeText(text);
+          if (statusEl) statusEl.textContent = `Copied ${text} to clipboard.`;
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (statusEl) statusEl.textContent = `Copied ${text} to clipboard.`;
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-print-resume]').forEach((btn) => {
+      btn.addEventListener('click', () => window.print());
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initSurfaceMode();
+    initCutoutBacklight();
+    initCreativeFlowLens();
+    const lightbox = createLightboxController();
+    initStudioVault(lightbox);
+    initDielineSimulator();
+    initUtilityActions();
+  });
+})();
