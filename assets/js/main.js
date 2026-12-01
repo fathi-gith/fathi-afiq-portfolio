@@ -117,12 +117,14 @@
 
       stage.classList.add('lit');
       if (lightLabel) {
-        const dirs = [];
-        if (target.ny < -0.35) dirs.push('TOP');
-        else if (target.ny > 0.35) dirs.push('LOW');
-        if (target.nx < -0.35) dirs.push('LEFT');
-        else if (target.nx > 0.35) dirs.push('RIGHT');
-        lightLabel.textContent = dirs.length ? `RIM ${dirs.join('·')}` : 'RIM CENTER';
+        // Always single short token (zero line wrap / zero layout shift on hover)
+        if (Math.abs(target.nx) > Math.abs(target.ny)) {
+          lightLabel.textContent = target.nx < 0 ? 'RIM LEFT' : 'RIM RIGHT';
+        } else if (Math.abs(target.ny) > 0.25) {
+          lightLabel.textContent = target.ny < 0 ? 'RIM TOP' : 'RIM LOW';
+        } else {
+          lightLabel.textContent = 'RIM ON';
+        }
       }
       scheduleTick();
     }
@@ -562,7 +564,7 @@
             const isAct = card.dataset.folderId === folder.id;
             card.classList.toggle('active', isAct);
             const st = card.querySelector('[data-folder-state]');
-            if (st) st.textContent = isAct ? 'ACTIVE' : 'LOAD ↑';
+            if (st) st.textContent = isAct ? 'SELECTED' : 'LOAD ↑';
           });
         }
       }
@@ -605,7 +607,7 @@
                   <div class="folder-title">${folder.title}</div>
                   <div class="folder-sub">
                     <span>${folder.subtitle}</span>
-                    <span class="mono" data-folder-state style="color:var(--accent-hot)">${folder.id === activeFolder.id ? 'ACTIVE' : 'LOAD ↑'}</span>
+                    <span class="mono" data-folder-state style="color:var(--accent-hot)">${folder.id === activeFolder.id ? 'SELECTED' : 'LOAD ↑'}</span>
                   </div>
                 </div>
               </div>

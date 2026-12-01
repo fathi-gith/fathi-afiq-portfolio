@@ -376,15 +376,15 @@ a, button, input, summary {
 /* Transparent Cutout Portrait + Alpha-Preserving Directional Rim Backlight */
 .cutout-stage {
   position: relative;
-  width: min(100%, 340px);
+  width: min(100%, 405px);
   margin: 0 auto;
-  padding-top: 8px;
+  padding-top: 4px;
   user-select: none;
 }
 .cutout-figure {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 4.2;
+  aspect-ratio: 4 / 4.05;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -403,7 +403,7 @@ a, button, input, summary {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 112%;
+  width: 118%;
   height: auto;
   pointer-events: none;
   object-fit: contain;
@@ -448,26 +448,10 @@ a, button, input, summary {
   }
 }
 
-.stage-tick {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-  z-index: 3;
-  opacity: 0.38;
-  transition: opacity 0.3s, border-color 0.3s;
-}
-.cutout-stage.lit .stage-tick {
-  opacity: 0.82;
-  border-color: var(--accent-hot);
-}
-.stage-tick.tl { top: 6px; left: 8px; border-top: 1px solid #fff; border-left: 1px solid #fff; }
-.stage-tick.tr { top: 6px; right: 8px; border-top: 1px solid #fff; border-right: 1px solid #fff; }
-
 .cutout-img {
   position: relative;
   z-index: 2;
-  width: 112%;
+  width: 118%;
   height: auto;
   object-fit: contain;
   display: block;
@@ -526,14 +510,18 @@ html[data-mode="contrast"] .cutout-img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   color: var(--ink-2);
+  white-space: nowrap;
 }
 .light-indicator {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   color: var(--ink-3);
+  flex-shrink: 0;
+  min-width: 88px;
 }
 .light-indicator i {
   width: 6px;
@@ -1030,11 +1018,12 @@ html[data-mode="contrast"] .cutout-img {
 
 .mother-kicker { color: var(--accent-hot); display: block; margin-bottom: 4px; }
 .mother-title {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-size: clamp(30px, 3.2vw, 40px);
-  line-height: 1.04;
-  font-weight: 400;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-style: normal;
+  font-size: clamp(26px, 2.8vw, 34px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: #fff;
 }
 
@@ -1204,6 +1193,7 @@ html[data-mode="contrast"] .cutout-img {
   top: 10px;
   bottom: 24px;
   pointer-events: none;
+  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
 }
 .sheet {
   position: absolute;
@@ -1227,13 +1217,16 @@ html[data-mode="contrast"] .cutout-img {
 .sheet-1 { transform: translateY(-4px) scale(0.98); opacity: 0.96; }
 
 @media (hover: hover) {
-  .glass-folder:hover .sheet-3 { transform: translate(-10px, -20px) rotate(-6.5deg) scale(0.93); opacity: 0.9; }
-  .glass-folder:hover .sheet-2 { transform: translate(10px, -17px) rotate(6deg) scale(0.95); opacity: 0.94; }
-  .glass-folder:hover .sheet-1 { transform: translateY(-25px) scale(1.01); opacity: 1; }
+  .glass-folder:not(.active):hover .sheet-3 { transform: translate(-10px, -20px) rotate(-6.5deg) scale(0.93); opacity: 0.9; }
+  .glass-folder:not(.active):hover .sheet-2 { transform: translate(10px, -17px) rotate(6deg) scale(0.95); opacity: 0.94; }
+  .glass-folder:not(.active):hover .sheet-1 { transform: translateY(-25px) scale(1.01); opacity: 1; }
 }
-.glass-folder.active .sheet-3 { transform: translate(-10px, -20px) rotate(-6.5deg) scale(0.93); opacity: 0.9; }
-.glass-folder.active .sheet-2 { transform: translate(10px, -17px) rotate(6deg) scale(0.95); opacity: 0.94; }
-.glass-folder.active .sheet-1 { transform: translateY(-25px) scale(1.01); opacity: 1; }
+
+/* Selected / Active Folder: looks cleanly CLOSED (sheets pulled out onto Mother Stage!) */
+.glass-folder.active .folder-sheets {
+  opacity: 0;
+  transform: translateY(28px) scale(0.88);
+}
 
 .folder-front {
   position: absolute;
@@ -1259,18 +1252,26 @@ html[data-mode="contrast"] .cutout-img {
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 -8px 24px rgba(0, 0, 0, 0.38);
   transform-origin: bottom center;
-  transition: transform 0.4s var(--ease-out), border-color 0.3s, box-shadow 0.3s;
+  transition: transform 0.4s var(--ease-out), height 0.35s var(--ease-out), border-color 0.3s, box-shadow 0.3s, background 0.3s;
 }
 @media (hover: hover) {
-  .glass-folder:hover .folder-front {
+  .glass-folder:not(.active):hover .folder-front {
     transform: rotateX(-10deg) translateY(2px);
     border-color: rgba(196, 181, 253, 0.52);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 36px rgba(139, 92, 246, 0.22);
   }
 }
 .glass-folder.active .folder-front {
-  transform: rotateX(-8deg) translateY(1px);
-  border-color: rgba(196, 181, 253, 0.56);
+  height: 82%;
+  transform: none;
+  background: linear-gradient(
+    170deg,
+    rgba(28, 22, 48, 0.88) 0%,
+    rgba(16, 14, 28, 0.94) 52%,
+    rgba(10, 10, 18, 0.98) 100%
+  );
+  border-color: rgba(196, 181, 253, 0.62);
+  box-shadow: inset 0 1px 0 rgba(216, 180, 254, 0.48), 0 12px 32px rgba(139, 92, 246, 0.24);
 }
 .folder-front-top {
   display: flex;
@@ -1279,12 +1280,14 @@ html[data-mode="contrast"] .cutout-img {
   color: rgba(255, 255, 255, 0.82);
 }
 .folder-title {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-size: 23px;
-  line-height: 1.06;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   color: #fff;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 .folder-sub {
   font-size: 12.5px;
