@@ -240,41 +240,76 @@ a, button, input, summary {
   100% { opacity: 0.42; transform: translateY(-50%) scale(0.85); }
 }
 
-/* 2. Hero "Pull -> Fire" Entrance (Non-Blocking, Immediate Paint) */
+/* 2. Editorial Masked Line-Slice & Snappy Mono Typewriter ("Trigger" Reveal) */
+.reveal-mask {
+  display: block;
+  overflow: hidden;
+  /* Extra bottom room protects descenders (like "g" in trigger) from mask clipping */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.reveal-line {
+  display: block;
+  transform: translateY(108%);
+  opacity: 0.01;
+  will-change: transform, opacity;
+}
+.reveal-ready .reveal-line {
+  animation: maskSliceUp 560ms var(--ease-out) var(--line-delay, 0ms) forwards;
+}
+@keyframes maskSliceUp {
+  0% { transform: translateY(108%); opacity: 0.01; }
+  20% { opacity: 1; }
+  100% { transform: translateY(0%); opacity: 1; }
+}
+
+/* Snappy monospace coordinate typewriter (caret disappears once typing completes) */
+.mono-type {
+  display: inline-block;
+  min-height: 1.25em;
+}
+.mono-type.typing::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.9em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background: var(--accent-hot);
+}
+
+/* Hero "Pull -> Fire" Entrance (Slightly delayed so user catches it on Refresh) */
 .hero-eyebrow .line {
   transform-origin: left center;
-  animation: heroLineFire 380ms var(--ease-out) both;
-}
-.hero h1 {
-  animation: heroEnterUp 420ms var(--ease-out) 50ms both;
+  animation: heroLineFire 420ms var(--ease-out) 140ms both;
 }
 .hero h1 .serif-it {
-  background: linear-gradient(110deg, var(--accent-hot) 32%, #ffffff 50%, var(--accent-hot) 68%);
-  background-size: 240% 100%;
+  background: linear-gradient(110deg, var(--accent-hot) 28%, #ffffff 48%, #f0abfc 56%, var(--accent-hot) 74%);
+  background-size: 260% 100%;
   background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: triggerFoilSweep 760ms var(--ease-out) 260ms forwards;
+  animation: triggerFoilSweep 920ms var(--ease-out) 620ms forwards;
 }
 .hero-sub,
 .hero-controls {
-  animation: heroEnterUp 420ms var(--ease-out) 130ms both;
+  animation: heroEnterUp 480ms var(--ease-out) 380ms both;
 }
 .cutout-stage {
-  animation: heroCutoutSettle 460ms var(--ease-out) 100ms both;
+  animation: heroCutoutSettle 540ms var(--ease-out) 220ms both;
 }
 
 @keyframes heroLineFire {
-  from { transform: scaleX(0); opacity: 0.3; }
+  from { transform: scaleX(0); opacity: 0.2; }
   to { transform: scaleX(1); opacity: 1; }
 }
 @keyframes heroEnterUp {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes heroCutoutSettle {
-  from { opacity: 0; transform: scale(0.982); }
+  from { opacity: 0; transform: scale(0.975); }
   to { opacity: 1; transform: scale(1); }
 }
 @keyframes triggerFoilSweep {
@@ -282,42 +317,44 @@ a, button, input, summary {
   to { background-position: 0% 0; }
 }
 
-/* 3. Mode-Switch Optical Topbar Pulse */
-.topbar {
-  position: relative;
-}
-.topbar::after {
+/* 3. Mode-Switch Visible Darkroom Light-Beam Sweep */
+body::before {
   content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-hot), transparent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  opacity: 0;
+  position: fixed;
+  inset: 0;
   pointer-events: none;
+  z-index: 70;
+  opacity: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(155, 123, 255, 0.08) 45%,
+    rgba(226, 217, 255, 0.22) 52%,
+    rgba(155, 123, 255, 0.08) 59%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
 }
-body.mode-pulse .topbar::after {
-  animation: modeScanPulse 420ms var(--ease-out) forwards;
+body.mode-pulse::before {
+  animation: darkroomBeamSweep 520ms var(--ease-out) forwards;
 }
-@keyframes modeScanPulse {
-  0% { transform: scaleX(0); opacity: 0.95; }
-  70% { transform: scaleX(1); opacity: 0.85; }
-  100% { transform: scaleX(1); opacity: 0; }
+@keyframes darkroomBeamSweep {
+  0% { transform: translateX(-100%); opacity: 0.95; }
+  75% { opacity: 0.85; }
+  100% { transform: translateX(100%); opacity: 0; }
 }
 
-/* 4. Mother Stage Optical Shutter Wipe on Folder/Frame Switch */
+/* 4. Mother Stage Visible Left-to-Right Shutter Wipe (mirrors fired-arrow motif) */
 .mother-viewport.shutter-in img {
-  animation: opticalShutter 260ms var(--ease-out) both;
+  animation: opticalShutter 380ms var(--ease-out) both;
 }
 @keyframes opticalShutter {
   from {
-    opacity: 0.4;
-    transform: scale(1.018);
-    -webkit-clip-path: inset(0 0 5% 0);
-    clip-path: inset(0 0 5% 0);
+    opacity: 0.55;
+    transform: scale(1.03);
+    -webkit-clip-path: inset(0 100% 0 0);
+    clip-path: inset(0 100% 0 0);
   }
   to {
     opacity: 1;
@@ -2379,7 +2416,8 @@ dialog#lightbox[open] {
     scroll-behavior: auto !important;
   }
   .td-line { transform: scaleX(1) !important; background: var(--hairline) !important; }
-  .td-arrow, .td-spark { display: none !important; }
+  .td-arrow, .td-spark, body::before { display: none !important; }
+  .reveal-line { transform: none !important; opacity: 1 !important; }
   .hero h1 .serif-it { color: var(--accent-hot) !important; background: none !important; }
 }
 

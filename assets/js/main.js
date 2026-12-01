@@ -38,7 +38,7 @@
             document.body.classList.remove('mode-pulse');
             void document.body.offsetWidth;
             document.body.classList.add('mode-pulse');
-            window.setTimeout(() => document.body.classList.remove('mode-pulse'), 460);
+            window.setTimeout(() => document.body.classList.remove('mode-pulse'), 560);
           }
         }
       })
@@ -865,8 +865,51 @@
   }
 
   /* ========================================================================
-     8. FIRED-ARROW SECTION DIVIDERS & DIRECTIONAL ARROW KICKS ("TRIGGER")
+     8. TRIGGER MOTION: FIRED-ARROW DIVIDERS, MONO TYPEWRITER & MASKED TITLES
      ======================================================================== */
+  function runMonoTypewriter(el) {
+    if (!el || el.dataset.typed === '1') return;
+    const full = (el.dataset.fullText || el.textContent || '').trim();
+    if (!full) return;
+    el.dataset.typed = '1';
+
+    if (prefersReducedMotion()) {
+      el.textContent = full;
+      return;
+    }
+
+    el.classList.add('mono-type', 'typing');
+    el.textContent = '';
+    const totalMs = Math.min(380, Math.max(200, full.length * 14));
+    const start = performance.now();
+
+    function step(now) {
+      const progress = Math.min(1, (now - start) / totalMs);
+      const count = Math.ceil(progress * full.length);
+      el.textContent = full.slice(0, count);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = full;
+        window.setTimeout(() => el.classList.remove('typing'), 120);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function prepareMaskedHeading(heading) {
+    if (!heading || heading.dataset.masked === '1' || prefersReducedMotion()) return;
+    heading.dataset.masked = '1';
+
+    // Split on explicit <br> into staggered masked lines, preserving inner spans like .serif-it
+    const parts = heading.innerHTML.split(/<br\s*\/?>/i);
+    heading.innerHTML = parts
+      .map((part, idx) =>
+        `<span class="reveal-mask"><span class="reveal-line" style="--line-delay:${idx * 110}ms">${part.trim()}</span></span>`
+      )
+      .join('');
+  }
+
   function initTriggerMotion() {
     // 8a. Wrap trailing arrows (→ ↗ ↓) in buttons/links for subtle 3px hover kick
     document.querySelectorAll('.btn-primary, .btn-ghost, .case-plate > span').forEach((el) => {
@@ -882,7 +925,47 @@
       el.appendChild(arrowSpan);
     });
 
-    // 8b. Fired-Arrow Section Dividers on .hero and bordered .sec elements
+    // 8b. Editorial Masked Line-Slice on big display headings + Snappy Mono Typewriter on kickers
+    const heroHeading = document.querySelector('.hero h1, .page-hero h1');
+    const heroKicker = document.querySelector('.hero-eyebrow span:last-child, .page-hero .sec-num.mono');
+    if (heroKicker) heroKicker.dataset.fullText = heroKicker.textContent.trim();
+    if (heroHeading) prepareMaskedHeading(heroHeading);
+
+    if (!prefersReducedMotion()) {
+      window.setTimeout(() => {
+        if (heroKicker) runMonoTypewriter(heroKicker);
+        if (heroHeading) heroHeading.classList.add('reveal-ready');
+      }, 170);
+    }
+
+    const scrollHeadings = Array.from(document.querySelectorAll('.sec-title, .closer h2'));
+    const scrollKickers = Array.from(document.querySelectorAll('.sec .sec-num.mono, .closer .sec-num.mono'));
+    scrollHeadings.forEach(prepareMaskedHeading);
+    scrollKickers.forEach((k) => {
+      k.dataset.fullText = k.textContent.trim();
+    });
+
+    if (!prefersReducedMotion() && typeof IntersectionObserver !== 'undefined') {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            if (el.dataset.masked === '1') {
+              el.classList.add('reveal-ready');
+            } else if (el.dataset.fullText) {
+              runMonoTypewriter(el);
+            }
+            revealObserver.unobserve(el);
+          });
+        },
+        { threshold: 0.25, rootMargin: '0px 0px -30px 0px' }
+      );
+      scrollHeadings.forEach((h) => revealObserver.observe(h));
+      scrollKickers.forEach((k) => revealObserver.observe(k));
+    }
+
+    // 8c. Fired-Arrow Section Dividers on .hero and bordered .sec elements
     const targets = Array.from(document.querySelectorAll('.hero, .sec')).filter((sec) => {
       const style = window.getComputedStyle(sec);
       return parseFloat(style.borderBottomWidth) > 0;
@@ -926,8 +1009,7 @@
 
     dividers.forEach(({ sec, div }) => {
       if (sec.classList.contains('hero')) {
-        // Fire hero divider right after initial hero entrance settles
-        window.setTimeout(() => div.classList.add('fired'), 340);
+        window.setTimeout(() => div.classList.add('fired'), 520);
       } else {
         observer.observe(div);
       }
