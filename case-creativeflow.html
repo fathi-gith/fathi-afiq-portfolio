@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Case study: CreativeFlow MY — a Malaysian creative intelligence and art direction studio built by Fathi Afiq to turn messy briefs into locked safe zones and dual-track AI + Adobe CC deliverables.">
+  <meta name="description" content="Case study: CreativeFlow MY — an offline-first pre-flight and art direction studio for Malaysian commercial designers, built with React 19, IndexedDB, optional BYOK Gemini Flash, and 239 automated tests.">
   <meta name="theme-color" content="#060609">
-  <meta property="og:title" content="CreativeFlow MY Case Study | Fathi Afiq">
-  <meta property="og:description" content="Malaysian creative intelligence &amp; art direction studio unifying messy WhatsApp briefs, platform safe zones, BM/EN overflow checks, and dual-track AI + Adobe CC outputs.">
+  <meta property="og:title" content="CreativeFlow MY — Pre-Flight &amp; Art Direction Studio | Fathi Afiq Marzuki">
+  <meta property="og:description" content="Zero-backend, offline-first art direction workspace for Malaysian designers with live Shopee/TikTok safe zones, BM/EN overflow checks, dual-track AI + Adobe CC outputs, and 239 passing tests.">
   <meta property="og:type" content="article">
-  <meta property="og:image" content="assets/images/profile/profile-cutout.png">
+  <meta property="og:image" content="assets/images/case-studies/creativeflow-overview.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
   <title>CreativeFlow MY — Case Study | Fathi Afiq Marzuki</title>
@@ -41,129 +41,308 @@
 
     <main id="main-content">
       <section class="page-hero">
-        <span class="status-badge mono"><i aria-hidden="true"></i> Live Prototype · Refining UX Flow · 2026</span>
+        <span class="status-badge mono"><i aria-hidden="true"></i> Completed Technical Case Study · Phases 1–5C · 239 Tests Passing</span>
         <div class="page-hero-row">
           <div>
             <h1>CreativeFlow <span class="serif-it" style="color:var(--accent-hot)">MY</span></h1>
             <p class="lead">
-              A Malaysian Creative Intelligence &amp; Art Direction Studio built by a graphic designer, for graphic designers — turning fragmented WhatsApp briefs into locked production specs, verified safe-zone overlays, and dual-track AI Prompt + Adobe CC handoffs.
+              An offline-first pre-flight &amp; art direction studio for Malaysian commercial designers — turning messy WhatsApp briefs into locked safe-zone guides, structured 60-30-10 direction, and dual-track AI Prompt + Adobe CC handoffs.
             </p>
           </div>
-          <a class="btn-primary" href="https://creativeflow-my.vercel.app/" target="_blank" rel="noopener">Open Live Prototype ↗</a>
+          <a class="btn-primary" href="https://creativeflow-my.vercel.app/" target="_blank" rel="noopener">Open Live Studio ↗</a>
         </div>
       </section>
 
       <article class="case-article">
         <div class="case-meta-bar">
-          <div><span class="mono">Role</span><strong>Product Designer &amp; Design Engineer</strong></div>
-          <div><span class="mono">Status</span><strong>v2.0 Live · Refining Flow</strong></div>
-          <div><span class="mono">Operating Cost</span><strong>RM 0 Local-First (+ BYOK Gemini)</strong></div>
-          <div><span class="mono">Verification</span><strong>23/23 Engine Unit Tests Passing</strong></div>
+          <div><span class="mono">Role</span><strong data-specimen-client>Product Designer &amp; Solo Front-End Dev</strong></div>
+          <div><span class="mono">Timeline</span><strong>Late 2026 (Phases 1–5C)</strong></div>
+          <div><span class="mono">Stack</span><strong>React 19 · Vite · Vanilla CSS · IndexedDB · BYOK Gemini</strong></div>
+          <div><span class="mono">Deliverable</span><strong>Offline Browser Studio + 239 Automated Tests</strong></div>
         </div>
 
+        <!-- 01. THE PROBLEM -->
         <section class="case-block">
-          <h2>1. The Real Studio Problem</h2>
+          <h2>01. The Problem</h2>
           <p>
-            In Malaysian agencies and in-house teams, graphic design projects rarely start from a tidy brief. Work arrives as rushed WhatsApp messages (<em>"urgent 11.11 Shopee + TikTok banner, twin pack RM39, packshot PNG coming later"</em>). Before touching Photoshop or Illustrator, a designer fights five recurring bottlenecks:
+            Most AI design tools are built for generic Western social templates. They ignore the messy pre-production reality of Malaysian commercial designers who still have to deliver editable Adobe Illustrator and Photoshop files under tight deadlines:
           </p>
           <ul>
-            <li><strong>Missing assets:</strong> Chasing clients for dielines, logos, pricing, and JAKIM Halal / KKM badges.</li>
-            <li><strong>Platform dead zones:</strong> Re-checking Shopee bottom 200px frames, TikTok 660px yellow-basket overlays, and 3mm print bleeds across formats.</li>
-            <li><strong>Bahasa Melayu copy expansion:</strong> BM copy routinely expands 30–60% longer than English, breaking tight mobile CTA pills and packaging panels.</li>
-            <li><strong>Cross-format drift:</strong> Keeping brand colours, moodboards, and type hierarchy locked across parent campaigns and channel adaptations.</li>
-            <li><strong>AI prompt gambling:</strong> Pasting reference links or tag-soup prompts that ignore composition, lighting, and brand visual identity.</li>
+            <li><strong>WhatsApp brief chaos:</strong> Client briefs arrive as unstructured Manglish messages missing dimensions, logos, or sign-off dates.</li>
+            <li><strong>Malaysian platform &amp; print traps:</strong> Generic tools do not account for Shopee’s bottom 200px campaign frame, TikTok’s right-hand icon rail and yellow-basket dead zone, Bahasa Melayu vs. English CTA expansion, or local print bleed/packaging rules.</li>
+            <li><strong>The AI-to-Adobe gap:</strong> Raw AI image prompts often produce unusable text, mismatched lighting, or crowded framing with no clean negative space left for real brand typography and logos.</li>
           </ul>
         </section>
 
+        <!-- 02. SOLUTION & ARCHITECTURE + LIVE INTERFACE SPECIMENS -->
         <section class="case-block">
-          <h2>2. Strategic Pivot: v1 Waterfall → v2 Three-Surface Studio</h2>
+          <h2>02. The Solution &amp; Architecture</h2>
           <p>
-            The first prototype used a 7-stage sequential form (<code>01 Brief → 07 QA</code>). Real studio testing revealed it felt like filling out a tax form rather than designing — deliverables were duplicated, copy and colour lived on separate screens, and mobile tabs stacked into tall chrome.
-          </p>
-          <p>
-            For v2, I audited CreativeFlow against Milanote, Linear, and Frame.io, then collapsed the entire workflow into <strong>three visual studio surfaces</strong>:
+            CreativeFlow MY is a zero-backend, offline-first art direction workspace designed around a single linear production flow: <strong><code>01 Brief &amp; Specs</code> → <code>02 Creative Board</code> → <code>03 Ship &amp; Pre-Flight</code></strong>.
           </p>
           <ul>
-            <li><strong>01 · Brief &amp; Specs:</strong> 30-Second Rush Spec parses pasted WhatsApp briefs to auto-detect platform, sector, Malaysian season (18 local seasons), missing client assets, and generates 1-click BM/EN WhatsApp chasers.</li>
-            <li><strong>02 · Creative Board:</strong> <code>Ctrl+V</code> visual moodboard stored locally in IndexedDB, <code>&lt;canvas&gt;</code> 60-30-10 colour extraction, live BM/EN overflow guard, and 18 art-direction styles.</li>
-            <li><strong>03 · Ship &amp; Pre-Flight:</strong> 1-click Layer-01 safe-zone <code>.SVG</code>/<code>.PNG</code> downloads, <strong>Track A</strong> structured 4-sentence NLP prompts tuned for Firefly, Midjourney v6, Flux Pro &amp; Gemini/ChatGPT, plus <strong>Track B</strong> ordered Adobe CC layer blueprints and Parent → Child campaign adaptations.</li>
+            <li><strong>Zero-cost local-first engine:</strong> Runs at RM 0 by default using deterministic Malaysian studio rules, <code>&lt;canvas&gt;</code> colour extraction, and browser storage (LocalStorage + IndexedDB for logos and moodboard images), with an optional Bring-Your-Own-Key (BYOK) Gemini Flash integration for live AI text and vision assistance.</li>
+            <li><strong>Guided Readiness instead of hard-locked wizards:</strong> Real client briefs rarely arrive complete in order. Instead of locking stages behind rigid form walls, Safe-Zone <code>.SVG</code> guides and Adobe CC Layer Specs stay unlocked at all times, while Stage 03 uses a mode-aware <strong>Prompt Readiness Gate</strong> (requiring Objective, Audience, Offer, and Art Style — plus Headline Copy only in Poster mode) with clickable jump-links and an expert bypass.</li>
+            <li><strong>Dual-Track Production Output:</strong>
+              <strong>Track A (AI Prompt Studio)</strong> compiles brief, 60-30-10 palette, art style, lighting, and safe-zone geometry into a Universal Master Prompt (plus syntax adapters for Firefly, Midjourney, and Flux) in either <strong>Base Scene</strong> (zero-text composite plate) or <strong>Full Concept Poster</strong> mode.
+              <strong>Track B (Adobe CC &amp; Safe-Zone Kit)</strong> generates downloadable Layer 01 non-print <code>.SVG</code> / <code>.PNG</code> safe-zone guides, 60-30-10 swatch cards, and an ordered Illustrator/Photoshop layer stack.
+            </li>
           </ul>
+
+          <!-- Top 2-Up: Rush Spec Modal & Studio Overview -->
+          <div class="specimen-compare">
+            <figure class="specimen-figure is-violet">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-violet">INTAKE // 30-SECOND RUSH SPEC</span>
+                <span class="specimen-zoom-hint">Click to zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger"
+                data-specimen-zoom
+                data-zoom-title="New Project — 30-Second Rush Spec &amp; Malaysian Print/Social Presets">
+                <img
+                  src="assets/images/case-studies/creativeflow-rush-spec.jpg"
+                  alt="CreativeFlow MY New Project Rush Spec modal showing FMCG Packaging Paperboard Box Sleeve preset with 3mm bleed, 5mm fold safety, WhatsApp brief parser, and CMYK ICC profile"
+                  width="1024"
+                  height="747"
+                  fetchpriority="high">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>30-Second Rush Intake:</strong> Supports local social &amp; packaging presets (e.g. <code>225 × 115 × 85 mm</code> box sleeve with 3mm bleed &amp; 5mm fold safety), WhatsApp note auto-detection, and CMYK ICC declarations.
+              </figcaption>
+            </figure>
+
+            <figure class="specimen-figure is-violet">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-violet">WORKSPACE // OVERVIEW &amp; LIVE SAFE-ZONE RAIL</span>
+                <span class="specimen-zoom-hint">Click to zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger mat-light"
+                data-specimen-zoom
+                data-zoom-title="Project Overview — Snapshot Cards, Studio Steps &amp; Live 9:16 Safe-Zone Preview">
+                <img
+                  src="assets/images/case-studies/creativeflow-overview.jpg"
+                  alt="CreativeFlow MY Project Overview for KilatBrew Shopee and TikTok 11.11 Visual Set showing Brief Snapshot, Creative Board 60-30-10 swatch snapshot, Studio Steps progress, Child Adaptations, and right-rail Live Safe-Zone Preview"
+                  width="1024"
+                  height="924"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>Unified Project Overview:</strong> Surfaces locked Brief &amp; Creative Board snapshots, 1-click Child Adaptations, and a persistent right-rail Live Safe-Zone inspector with TikTok/Shopee dead zones.
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- 3-Up Linear Studio Flow Triptych -->
+          <div class="specimen-trio">
+            <figure class="specimen-figure">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-violet">01 // BRIEF &amp; SPECS</span>
+                <span class="specimen-zoom-hint">Zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger mat-light"
+                data-specimen-zoom
+                data-zoom-title="Stage 01 · Brief &amp; Specs — WhatsApp Parser, Deliverables &amp; BM Asset Chasers">
+                <img
+                  src="assets/images/case-studies/creativeflow-01-brief.jpg"
+                  alt="CreativeFlow MY Stage 01 Brief and Specs screen showing Quick WhatsApp extract, 3/3 Core Ready deliverables, Missing Client Assets with 1-click BM WhatsApp chaser, and Malaysian Safe Zones"
+                  width="787"
+                  height="1024"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>01 · Brief &amp; Specs:</strong> Parses Manglish WhatsApp notes into deliverables, tracks missing client files with 1-click BM WhatsApp chasers, and flags local cultural guardrails.
+              </figcaption>
+            </figure>
+
+            <figure class="specimen-figure">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-violet">02 // CREATIVE BOARD</span>
+                <span class="specimen-zoom-hint">Zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger mat-light"
+                data-specimen-zoom
+                data-zoom-title="Stage 02 · Creative Board — 60-30-10 Palette, BM/EN Expansion Guard &amp; Type Specimen">
+                <img
+                  src="assets/images/case-studies/creativeflow-02-board.jpg"
+                  alt="CreativeFlow MY Stage 02 Creative Board screen showing IndexedDB moodboard drop zone, 60-30-10 Colour System with SVG swatch export, Bilingual BM and EN copy with +69% CTA expansion alert, and Art Style and Type Specimen"
+                  width="638"
+                  height="1024"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>02 · Creative Board:</strong> Local IndexedDB moodboard, 60-30-10 palette &amp; <code>.SVG</code> swatches, live BM/EN overflow alerts (e.g. <code>+69% BM CTA</code> warning), and type specimen lock.
+              </figcaption>
+            </figure>
+
+            <figure class="specimen-figure">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-ok">03 // SHIP &amp; QA</span>
+                <span class="specimen-zoom-hint">Zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger mat-light"
+                data-specimen-zoom
+                data-zoom-title="Stage 03 · Ship &amp; Pre-Flight — Dual-Track AI Prompt Studio &amp; Adobe CC Safe-Zone Kit">
+                <img
+                  src="assets/images/case-studies/creativeflow-03-ship.jpg"
+                  alt="CreativeFlow MY Stage 03 Ship and Pre-Flight screen showing downloadable Layer 01 SVG and PNG Safe-Zone starter guides, Track A AI Prompt Studio with Base Scene and Firefly/Midjourney/Flux adapters, and Pre-Flight QA checklist"
+                  width="548"
+                  height="1024"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>03 · Ship &amp; Pre-Flight:</strong> Exports Layer 01 <code>.SVG</code>/<code>.PNG</code> safe-zone guides, compiles Track A Universal/Firefly/Midjourney/Flux prompts, and tracks pre-flight QA.
+              </figcaption>
+            </figure>
+          </div>
         </section>
 
-        <!-- Embedded Interactive Art Direction Lens -->
+        <!-- INTERACTIVE PRE-FLIGHT & PROMPT SPECIMEN -->
         <section class="case-block">
-          <h2>3. Interactive Direction Specimen</h2>
+          <h2>Interactive Pre-Flight &amp; Prompt Studio Specimen</h2>
           <p>
-            Instead of pasting a reference link and hoping for luck, CreativeFlow structures visual trigger, lighting direction, and safe-zone constraints before generation. Test a simplified specimen of that direction logic below:
+            Test how CreativeFlow MY adapts Malaysian platform safe zones, 60-30-10 swatches, luminance lighting guards (<code>luminance &lt; 0.42</code>), and Track A Base Scene vs. Full Poster prompts across real campaign briefs:
           </p>
-          <div class="cf-instrument" data-cf-lens aria-label="Interactive CreativeFlow Art Direction Specimen">
+          <div class="cf-instrument" data-cf-lens aria-label="Interactive CreativeFlow MY Pre-Flight and Prompt Studio Specimen">
             <div class="cf-bar mono">
-              <span>CREATIVEFLOW // DIRECTION LENS SPECIMEN</span>
-              <span data-cf-readout style="color:var(--accent-hot)">AUTHORITY · STUDIO RIM</span>
+              <span>CREATIVEFLOW // PRE-FLIGHT &amp; PROMPT STUDIO</span>
+              <span data-cf-readout style="color:var(--accent-hot)">TIKTOK 9:16 · BASE SCENE</span>
             </div>
             <div class="cf-stage">
               <div class="cf-beam" data-cf-beam aria-hidden="true"></div>
               <div class="cf-grid-overlay" aria-hidden="true"></div>
-              <div class="cf-subject-card">
-                <span class="cf-kicker mono" data-cf-kicker>TRIGGER // QUIET AUTHORITY</span>
-                <div class="cf-output" data-cf-headline></div>
-                <div class="cf-directive" data-cf-directive></div>
+              <div class="cf-studio-grid">
+                <div class="cf-safezone-col">
+                  <div class="cf-artboard-wrap">
+                    <div class="cf-artboard ratio-916" data-cf-artboard></div>
+                  </div>
+                  <div>
+                    <div class="cf-swatch-bar" data-cf-swatches aria-label="60-30-10 Colour System"></div>
+                    <div class="cf-swatch-hex" data-cf-hex></div>
+                  </div>
+                </div>
+                <div class="cf-subject-card">
+                  <span class="cf-kicker mono" data-cf-kicker>TRACK A // BASE SCENE (ZERO-TEXT COMPOSITE PLATE)</span>
+                  <div class="cf-output" data-cf-headline></div>
+                  <div class="cf-guardrails" data-cf-guards></div>
+                  <div class="cf-directive" data-cf-directive></div>
+                </div>
               </div>
               <div class="cf-stage-foot mono">
-                <span>INTERACTIVE SPECIMEN</span>
-                <span data-cf-ratio>SAFE ZONE: 1080×1350 SOCIAL</span>
+                <span>LOCAL-FIRST STUDIO · 239 TESTS</span>
+                <span data-cf-ratio>ARTBOARD: 1080×1920 px (9:16) · sRGB</span>
               </div>
             </div>
             <div class="cf-controls">
               <div class="ctrl-group">
-                <label class="mono">Visual Trigger</label>
-                <div class="ctrl-pills" data-cf-group="trigger">
-                  <button type="button" data-val="authority" aria-pressed="true">Quiet Authority</button>
-                  <button type="button" data-val="tension" aria-pressed="false">Sharp Tension</button>
-                  <button type="button" data-val="warmth" aria-pressed="false">Editorial Craft</button>
+                <label class="mono">Malaysian Brief Preset</label>
+                <div class="ctrl-pills" data-cf-group="brief">
+                  <button type="button" data-val="tiktok" aria-pressed="true">TikTok 9:16 · KilatBrew</button>
+                  <button type="button" data-val="shopee" aria-pressed="false">Shopee 1:1 · KilatBrew</button>
+                  <button type="button" data-val="kooka" aria-pressed="false">4:5 B2B · Kooka</button>
                 </div>
               </div>
               <div class="ctrl-group">
-                <label class="mono">Optical Lighting</label>
-                <div class="ctrl-pills" data-cf-group="light">
-                  <button type="button" data-val="rim" aria-pressed="true">Studio Rim</button>
-                  <button type="button" data-val="noir" aria-pressed="false">Hard Noir</button>
-                  <button type="button" data-val="lightbox" aria-pressed="false">Print Lightbox</button>
+                <label class="mono">Track A Output Mode</label>
+                <div class="ctrl-pills" data-cf-group="mode">
+                  <button type="button" data-val="base" aria-pressed="true">Base Scene (Zero Text)</button>
+                  <button type="button" data-val="poster" aria-pressed="false">Full Concept Poster</button>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Clearly Marked Drop-In UI Screenshot Slots -->
+        <!-- 03. REAL-WORLD DOGFOODING & ENGINEERING ITERATION -->
         <section class="case-block">
-          <h2>4. Live Interface &amp; Active Flow Refinement</h2>
+          <h2>03. Real-World Dogfooding &amp; Engineering Iteration</h2>
           <p>
-            CreativeFlow MY is deployed live on Vercel while I continue refining the end-to-end UX flow and studio visuals. Final annotated UI captures will be placed directly into the specimen frames below once the current UX polish cycle closes.
+            Rather than stopping at a prototype, I stress-tested CreativeFlow MY on a real B2B/FMCG brief (<strong>Kooka Paper Manufacturing — End-Year Bulk Clearance</strong>, 4:5 Portrait Feed, Industrial Slate <code>#1E293B</code> / Precision Silver <code>#F1F5F9</code> / Clearance Amber <code>#D97706</code>) and fixed every crack exposed in real generation output:
           </p>
-          <!-- DROP-IN UI SCREENSHOT SLOT: Replace this figure with <img src="assets/images/case-studies/creativeflow-workspace.webp" alt="..."> when ready -->
-          <figure class="drop-slot">
-            <span class="mono" style="color:var(--accent-hot)">UI CAPTURE SLOT · ACTIVE FLOW REFINEMENT</span>
-            <strong style="font-size:18px;">CreativeFlow MY — 3-Surface Workspace &amp; Live Safe-Zone Inspector</strong>
-            <p style="max-width:48ch;font-size:14.5px;margin-bottom:10px;">
-              Experience the working prototype live right now while the UI/UX flow refinement is underway.
-            </p>
-            <a class="btn-ghost mono" href="https://creativeflow-my.vercel.app/" target="_blank" rel="noopener">Launch creativeflow-my.vercel.app ↗</a>
-          </figure>
+
+          <div class="dogfood-grid">
+            <div class="dogfood-card">
+              <span class="mono">FIX 01 // OCCASION ISOLATION</span>
+              <h3>Seasonal Copy Drift (Christmas → Raya)</h3>
+              <p>
+                Unconstrained bilingual prompts pulled Malaysian festive briefs toward <em>"Raya / kenduri"</em> phrasing. Built a dynamic occasion-lock rule that isolates the active campaign season while explicitly forbidding unrelated festivals without contradicting the active one.
+              </p>
+            </div>
+
+            <div class="dogfood-card">
+              <span class="mono">FIX 02 // LUMINANCE DETECTION</span>
+              <h3>Dark Backdrop vs. High-Key Lighting Clash</h3>
+              <p>
+                Suggesting <em>"bright, high-key studio lighting"</em> on a dark <code>#1E293B</code> slate palette washed generated backdrops out to pale grey. Added perceived-luminance detection (<code>luminance &lt; 0.42</code>) so dark backdrops automatically receive directional key + rim lighting instead.
+              </p>
+            </div>
+
+            <div class="dogfood-card">
+              <span class="mono">FIX 03 // PHYSICAL ANCHORING</span>
+              <h3>Vanishing 10% Accent &amp; B2B Jargon Leakage</h3>
+              <p>
+                Translating the 10% brand accent into <em>"lighting gels"</em> made it disappear under studio light, and raw job titles (<em>"procurement managers"</em>) polluted zero-text plates. Refactored the compiler to translate brief signals into physical staging cues (stacked multi-unit commercial volume) and anchor the 10% accent to matte trays, trim, or packaging details.
+              </p>
+            </div>
+
+            <div class="dogfood-card">
+              <span class="mono">FIX 04 // REGRESSION SUITE</span>
+              <h3>Hardened Production Reliability</h3>
+              <p>
+                Shipped with <strong>239 passing automated tests</strong> covering brief parsing, safe-zone export math, bilingual expansion checks, async race-condition guards, and prompt precision — with <strong>zero ESLint warnings</strong>.
+              </p>
+            </div>
+          </div>
         </section>
 
+        <!-- 04. PRODUCT RETROSPECTIVE & HONEST TAKEAWAYS -->
         <section class="case-block">
-          <h2>5. Engineering Discipline &amp; Real Dogfooding Fixes</h2>
+          <h2>04. Product Retrospective &amp; Honest Takeaways</h2>
           <p>
-            Built on <strong>React 19 + Vite 8 + Plain JavaScript</strong> with <strong>zero extra runtime npm packages</strong>, semantic CSS <code>light-dark()</code> theming, client-side <strong>IndexedDB</strong> media persistence, and a deterministic pure-JS Creative Intelligence engine verified by <strong>23 automated unit tests</strong> (<code>node --test</code>). Optional free Google Gemini Flash (BYOK) enhances briefs and moodboard vision with live model auto-discovery.
+            Building CreativeFlow MY end-to-end taught me more about product-market fit than about React:
           </p>
-          <p>
-            Dogfooding CreativeFlow on a real Meta Social Ad immediately exposed subtle UX bugs that theory missed — including a silent FMCG sector default leaking retail-shelf cues onto social posts, an empty CTA forcing a fake "Shop Now" pill onto organic posts, and prose tokens polluting Midjourney <code>--no</code> flags. Fixing those directly from live production usage sharpened both the prompt engine and UI clarity.
-          </p>
+          <ul>
+            <li><strong>The "3-hop friction" reality:</strong> Because CreativeFlow MY outputs prompts rather than rendering images directly inside the Safe-Zone preview, designers still have to copy text out to an external generator, download the image, and composite in Adobe CC. For everyday deadlines, that friction competes directly against faster all-in-one habits.</li>
+            <li><strong>Why I stopped before building a backend SaaS:</strong> Integrating paid image-generation APIs via BYOK hits both a UX wall (most designers don't manage developer API keys) and a CORS/proxy requirement. Rather than overbuilding into a crowded AI-wrapper market, I locked CreativeFlow MY as a completed technical case study.</li>
+          </ul>
+
+          <div class="retro-callout">
+            <span class="mono">CORE PRODUCT LESSON VALIDATED</span>
+            <p>
+              Shipping both tools side by side confirmed a sharper design-engineering principle proven by my <a href="case-carton-dieline.html">Kooka Carton Dieline Generator v2.5</a>: <strong>single-purpose, zero-hop utilities inside the designer’s native tool beat heavy multi-stage suites.</strong>
+            </p>
+          </div>
         </section>
       </article>
     </main>
   </div>
+
+  <!-- Accessible Fullscreen Lightbox (<dialog>) -->
+  <dialog id="lightbox" aria-labelledby="lb-title">
+    <div class="lb-top">
+      <div class="lb-title-group">
+        <h2 id="lb-title" data-lb-title></h2>
+        <p data-lb-meta></p>
+      </div>
+      <button type="button" class="btn-ghost mono" data-lb-close aria-label="Close viewer">Close ✕</button>
+    </div>
+    <div class="lb-stage">
+      <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label="Previous frame">‹</button>
+      <div class="lb-media-wrap" data-lb-media></div>
+      <button type="button" class="lb-nav lb-next" data-lb-next aria-label="Next frame">›</button>
+    </div>
+    <div class="lb-thumbs" data-lb-thumbs></div>
+    <div class="sr-only" data-lb-live role="status" aria-live="polite"></div>
+  </dialog>
 
   <nav class="glass-dock" aria-label="Primary navigation">
     <a href="index.html">Home</a>

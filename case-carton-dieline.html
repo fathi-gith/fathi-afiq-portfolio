@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Case study: a custom Adobe Illustrator ExtendScript (.jsx) automation tool that generates corrugated carton dielines from L x W x H dimensions, cutting prep from 10+ minutes to under 1 minute.">
+  <meta name="description" content="Case study: Kooka Carton Dieline Generator v2.5 — a standalone Adobe Illustrator ExtendScript (.jsx) production engine generating 1:1 RSC dielines, safe-margin guides, dual-zone Pantone swatches, and full Sales-approved proof sheets in under 1 minute.">
   <meta name="theme-color" content="#060609">
-  <meta property="og:title" content="Automating Carton Dieline Creation | Fathi Afiq">
-  <meta property="og:description" content="Custom Adobe Illustrator ExtendScript tool that generates corrugated carton dielines automatically in under 1 minute.">
+  <meta property="og:title" content="Kooka Carton Dieline &amp; Proof Sheet Engine v2.5 | Fathi Afiq Marzuki">
+  <meta property="og:description" content="From 10+ minutes of manual box prep to a standalone Adobe Illustrator ExtendScript (.jsx) engine that builds complete pre-press carton proof sheets in seconds.">
   <meta property="og:type" content="article">
-  <meta property="og:image" content="assets/images/profile/profile-cutout.png">
+  <meta property="og:image" content="assets/images/case-studies/kooka-dieline-v2-full-sheet.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-  <title>Automating Carton Dieline Creation — Case Study | Fathi Afiq Marzuki</title>
+  <title>Kooka Carton Dieline Engine v2.5 — Case Study | Fathi Afiq Marzuki</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +31,7 @@
       <div class="top-meta mono">
         <span>Case Study 02</span>
         <span aria-hidden="true">·</span>
-        <span>Illustrator .jsx Automation</span>
+        <span>Illustrator .jsx Engine v2.5</span>
       </div>
       <div class="top-right">
         <a class="btn-ghost mono" href="portfolio.html#case-studies">← All Case Studies</a>
@@ -41,32 +41,244 @@
 
     <main id="main-content">
       <section class="page-hero">
-        <span class="sec-num mono" style="color:var(--ai-orange)">Production Engineering · Adobe Illustrator ExtendScript (.jsx)</span>
-        <h1>Automating Carton <span class="serif-it" style="color:var(--ai-orange)">Dieline</span> Creation</h1>
+        <span class="sec-num mono" style="color:var(--ai-orange)">Production Engineering · Adobe Illustrator ExtendScript (ES3 .jsx)</span>
+        <h1>Kooka Carton <span class="serif-it" style="color:var(--ai-orange)">Dieline</span> &amp; Proof Engine</h1>
         <p class="lead">
-          An internal Adobe Illustrator automation script developed at Kooka Paper Manufacturing that generates press-ready corrugated shipping box dielines directly from user-defined carton dimensions.
+          How an internal 195-line Illustrator script at Kooka Paper Manufacturing evolved into a standalone v2.5 pre-press production engine — generating true 1:1 mm corrugated carton dielines, proportional Sales-approved proof sheets, Bitrix-safe filenames, and 9 auto-sorted print layers in one pass.
         </p>
       </section>
 
       <article class="case-article">
         <div class="case-meta-bar">
-          <div><span class="mono">Company</span><strong>Kooka Paper Manufacturing</strong></div>
-          <div><span class="mono">Technology</span><strong>Adobe Illustrator ExtendScript (.jsx)</strong></div>
-          <div><span class="mono">Measured Impact</span><strong>10+ min → &lt;1 min per carton</strong></div>
-          <div><span class="mono">Year</span><strong>2024–2025</strong></div>
+          <div><span class="mono">Company</span><strong data-specimen-client>Kooka Paper Manufacturing</strong></div>
+          <div><span class="mono">Stack</span><strong>Illustrator ExtendScript ES3 (.jsx)</strong></div>
+          <div><span class="mono">Measured Impact</span><strong>10+ min → &lt;1 min per sheet</strong></div>
+          <div><span class="mono">Evolution</span><strong>v1 (2024) → v2.5 Standalone (2026)</strong></div>
         </div>
 
+        <!-- 01. PROBLEM & V1 -> V2.5 EVOLUTION -->
         <section class="case-block">
-          <h2>The Production Bottleneck</h2>
+          <h2>1. The Real Production Bottleneck (Why v1 Wasn't Enough)</h2>
           <p>
-            Every custom corrugated shipping carton required manually calculating panel widths, flap allowances, glue tabs, cut paths, and crease lines inside Adobe Illustrator. Setting up each dieline accurately took at least <strong>10 minutes per carton</strong>, turning repetitive dimensional adjustments into an error-prone bottleneck during busy production cycles.
+            Before automation, building every custom corrugated RSC shipping box inside Adobe Illustrator required calculating panel dimensions, flap heights, glue tabs, and drawing cut and crease lines manually — taking <strong>10+ minutes per carton</strong> and inviting dimensional errors during rush orders.
           </p>
+          <p>
+            My first v1 script solved the basic box grid, but real daily production quickly exposed five deeper studio friction points:
+          </p>
+          <ul>
+            <li><strong>Small boxes drowned in white space:</strong> Dropping a compact dieline into a fixed <code>2,358 × 1,959 mm</code> master <code>.ai</code> template made the header and footer overpower the carton itself, forcing manual artboard and template resizing on almost every job.</li>
+            <li><strong>Manual text-box drawing inside spec tables:</strong> Every time customer or supplier confirmations arrived later (material grade, Pantone codes, revisions), I had to draw new text boxes cell-by-cell inside the header table.</li>
+            <li><strong>Pre-press geometry gaps:</strong> Flat overlapping black rectangles created double cut paths, lacked B/C-flute flap slot clearances, and left no safe-margin guides to keep artwork away from fold lines.</li>
+            <li><strong>Legacy template traps:</strong> Opening old master <code>.ai</code> templates occasionally carried RGB color-space drift and stray 16,383 pt ruler guides that broke alignment.</li>
+            <li><strong>Bitrix-to-Windows filename friction:</strong> Pasting client task titles straight from Bitrix often included illegal Windows filename symbols (<code>/ : * ? " | ! @ #</code>) that blocked saving.</li>
+          </ul>
+
+          <div class="specimen-compare">
+            <figure class="specimen-figure">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-before">BEFORE // V1 LEGACY TEMPLATE</span>
+                <span class="specimen-zoom-hint">Click to zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger mat-light"
+                data-specimen-zoom
+                data-zoom-title="Before (v1) — Fixed Master Template &amp; Basic Grid">
+                <img
+                  src="assets/images/case-studies/kooka-dieline-v1-before.jpg"
+                  alt="Before v1 Kooka carton dieline dropped inside an oversized static master template with flat black lines and empty text cells"
+                  width="1024"
+                  height="824"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>v1 Legacy Workflow:</strong> Static oversized artboard left heavy white space around compact cartons; flat overlapping lines had no U-slots, safe margins, or clickable spec fields.
+              </figcaption>
+            </figure>
+
+            <figure class="specimen-figure is-after">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-after">AFTER // V2.5 STANDALONE ENGINE</span>
+                <span class="specimen-zoom-hint">Click to zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger"
+                data-specimen-zoom
+                data-zoom-title="After (v2.5) — Full Proportional CMYK Proof Sheet in Illustrator">
+                <img
+                  src="assets/images/case-studies/kooka-dieline-v2-full-sheet.png"
+                  alt="After v2.5 complete Kooka proof sheet generated inside Adobe Illustrator with proportional header, Spot Black cut contour, Spot Cyan dashed crease, 15mm safe margin guides, red CAD dimensions, and compact customer approval footer"
+                  width="1024"
+                  height="548"
+                  fetchpriority="high">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>v2.5 Standalone Output:</strong> Runs straight from Illustrator's Home Screen into a fresh 1:1 mm CMYK document — auto-scaling the Kooka header, footer, and artboard around the carton hero.
+              </figcaption>
+            </figure>
+          </div>
         </section>
 
+        <!-- 02. TWO-STEP STUDIO WIZARD -->
         <section class="case-block">
-          <h2>Interactive Simulator of the Generated Dieline</h2>
+          <h2>2. Two-Step Illustrator Wizard Built Around Real Studio Flow</h2>
           <p>
-            Below is an interactive browser simulator replicating how the ExtendScript plugin translates three millimeter dimensions (<code>L × W × H</code>) into separated Cut and Crease vector geometry:
+            Instead of cramming 20 fields into one intimidating dialog, v2.5 mirrors the exact sequence a packaging designer actually works in — first locking physical box geometry, then entering Bitrix task metadata and known artwork specs while preserving Sales' familiar proof layout.
+          </p>
+
+          <div class="specimen-dialogs">
+            <figure class="specimen-figure">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-after">STEP 01 // DIELINE &amp; SAFE MARGINS</span>
+                <span class="specimen-zoom-hint">Click to zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger"
+                data-specimen-zoom
+                data-zoom-title="Step 1 of 2 — Carton Dimensions, Flute Slot Gap &amp; Safe Margin Guides">
+                <img
+                  src="assets/images/case-studies/kooka-dieline-v2-step1.png"
+                  alt="Kooka Carton Dieline Generator Step 1 Illustrator ScriptUI dialog with L W H dimensions, glue flap, 3mm B-flute slot gap, 15mm safe margin guides, carton colour, and live flat-sheet preview"
+                  width="490"
+                  height="605"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>Step 1 (Geometry):</strong> True 1:1 mm <code>L × W × H</code>, Glue Flap, <code>0 / 3 / 5 mm</code> flute slot gaps, editable <code>15 mm</code> native Illustrator Safe Margin guides (panels + optional flaps), White/Kraft board preview, and a live Flat-Sheet calculation.
+              </figcaption>
+            </figure>
+
+            <figure class="specimen-figure">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-after">STEP 02 // BITRIX NAMING &amp; AUTO CAPS</span>
+                <span class="specimen-zoom-hint">Click to zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger"
+                data-specimen-zoom
+                data-zoom-title="Step 2 of 2 — Bitrix File Naming &amp; Auto-ALL-CAPS Artwork Specification">
+                <img
+                  src="assets/images/case-studies/kooka-dieline-v2-step2.png"
+                  alt="File Naming and Artwork Specification Step 2 Illustrator dialog showing Task #1234 [CARTON] KOOKA_REV00.ai live filename preview, auto uppercase fields, and Pantone/Finishing selectors"
+                  width="518"
+                  height="540"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>Step 2 (Bitrix &amp; Spec):</strong> Formats <code>Task #1234 [CARTON] Title_REV00.ai</code> with live Windows illegal-symbol stripping, auto-converts pasted specs to <strong>ALL CAPS</strong>, and leaves revision rows clean until an amendment is actually requested.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- 03. PRE-PRESS PRECISION & ZERO-FRICTION SPEC EDITING -->
+        <section class="case-block">
+          <h2>3. Pre-Press Engineering &amp; Zero-Friction Spec Editing</h2>
+          <p>
+            Sales teams depend on a consistent approval sheet format, while designers need speed when client updates arrive mid-week. Every technical detail in v2.5 was engineered around that exact handoff:
+          </p>
+
+          <figure class="specimen-figure">
+            <div class="specimen-bar mono">
+              <span class="specimen-tag tag-ok">PRE-BUILT CLICKABLE SPEC_FIELDS // ZERO MANUAL TEXT BOXES</span>
+              <span class="specimen-zoom-hint">Click to zoom ↗</span>
+            </div>
+            <button
+              type="button"
+              class="specimen-trigger mat-light"
+              data-specimen-zoom
+              data-zoom-title="Topper Header Close-Up — Thick Parent Frame &amp; Optically Centered Clickable Area Text">
+              <img
+                src="assets/images/case-studies/kooka-dieline-v2-header-fields.png"
+                alt="Close-up of generated Kooka Artwork Specification header showing thick outer master border, inset child tables, optically centered clickable Area Text box on Customer row, vector checkmark tick, and italic underlined -10MM EXTRA LENGTH remark"
+                width="1024"
+                height="226"
+                loading="lazy">
+            </button>
+            <figcaption class="specimen-cap">
+              <strong>Ready-to-Type Header Architecture:</strong> Thick outer master frame with inset child tables, optically centered Regular value fields (with Bold Part Number &amp; native Illustrator <code>ALL CAPS</code>), <code>*-10MM EXTRA LENGTH*</code> remark, and pre-built clickable Area Text frames in every cell — click with <code>T</code> and type later without drawing a single box.
+            </figcaption>
+          </figure>
+
+          <figure class="specimen-figure">
+            <div class="specimen-bar mono">
+              <span class="specimen-tag tag-ok">DUAL-ZONE PANTONE CHIPS &amp; 9-LAYER PRE-PRESS STACK</span>
+              <span class="specimen-zoom-hint">Click to zoom ↗</span>
+            </div>
+            <button
+              type="button"
+              class="specimen-trigger"
+              data-specimen-zoom
+              data-zoom-title="Dual-Zone Pantone Swatch Slots &amp; 9 Auto-Sorted Production Layers">
+              <img
+                src="assets/images/case-studies/kooka-dieline-v2-pantone-layers.png"
+                alt="Close-up of Pantone 476 U dual-zone swatch slot with clickable code text on top, eyedropper colour chip below, centered vector tick, and Adobe Illustrator Layers panel displaying 9 organized pre-press layers"
+                width="767"
+                height="425"
+                loading="lazy">
+            </button>
+            <figcaption class="specimen-cap">
+              <strong>1-Click Pantone Swatches &amp; Clean Layer Discipline:</strong> Each colour slot splits into an unlocked top code box (<code>PANTONE 476 U</code>) + unlocked bottom swatch chip (sample directly with Eyedropper <code>I</code>), paired with dead-centered vector checkmark ticks and 9 auto-sorted layers.
+            </figcaption>
+          </figure>
+
+          <div class="layer-stack-grid" aria-label="9 auto-generated Illustrator production layers">
+            <div class="layer-pill layer-active">
+              <span class="mono">01 · UNLOCKED</span>
+              <strong>Spec_Fields</strong>
+              <span>Clickable Area Text cells, swatch chips &amp; vector ticks.</span>
+            </div>
+            <div class="layer-pill">
+              <span class="mono">02 · LOCKED</span>
+              <strong>Spec_Template</strong>
+              <span>Kooka topper, grid frames, legend &amp; customer approval card.</span>
+            </div>
+            <div class="layer-pill">
+              <span class="mono">03 · NON-PRINTING</span>
+              <strong>Safe_Margin</strong>
+              <span>Native Illustrator Guides (<code>Ctrl+;</code>) for panels &amp; flaps.</span>
+            </div>
+            <div class="layer-pill">
+              <span class="mono">04 · NON-PRINTING</span>
+              <strong>Panel_Guides</strong>
+              <span>FRONT, SIDE, BACK &amp; GLUE orientation watermarks.</span>
+            </div>
+            <div class="layer-pill">
+              <span class="mono">05 · LOCKED</span>
+              <strong>Dimensions</strong>
+              <span>Red CAD witness lines, architectural ticks &amp; mm labels.</span>
+            </div>
+            <div class="layer-pill">
+              <span class="mono">06 · SPOT OVERPRINT</span>
+              <strong>Dieline_Cut</strong>
+              <span>Single continuous Spot Black contour (zero double lines).</span>
+            </div>
+            <div class="layer-pill">
+              <span class="mono">07 · SPOT OVERPRINT</span>
+              <strong>Dieline_Crease</strong>
+              <span>Spot Cyan dashed fold lines trimmed to exact U-slots.</span>
+            </div>
+            <div class="layer-pill layer-active">
+              <span class="mono">08 · ACTIVE LAYER</span>
+              <strong>Artwork</strong>
+              <span>Unlocked &amp; pre-selected so design starts immediately.</span>
+            </div>
+            <div class="layer-pill">
+              <span class="mono">09 · NON-PRINTING</span>
+              <strong>Carton_Preview</strong>
+              <span>White or Kraft corrugated board simulation fill.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04. INTERACTIVE SIMULATOR -->
+        <section class="case-block">
+          <h2>4. Interactive Dieline Geometry Simulator</h2>
+          <p>
+            Test a live browser simulation of how the ExtendScript engine translates millimeter inputs (<code>L × W × H</code>) into separated Cut and Crease vector paths and total flat-sheet dimensions:
           </p>
 
           <div class="ai-app-window" data-dieline-sim aria-label="Interactive Simulator of the Illustrator JSX Dieline Plugin">
@@ -76,10 +288,10 @@
                 <div class="ai-menu-items">
                   <span>File</span>
                   <span>Scripts</span>
-                  <span class="highlight-script">▸ carton_dieline_gen.jsx</span>
+                  <span class="highlight-script">▸ Kooka_Dieline_Generator_v2.jsx</span>
                 </div>
               </div>
-              <span class="ai-doc-tab" data-ai-doc>RSC_220x140x180mm.ai · INTERACTIVE SIMULATOR</span>
+              <span class="ai-doc-tab" data-ai-doc>Task #1234 [CARTON] KOOKA_380x310x310_REV00.ai · CMYK</span>
             </div>
 
             <div class="ai-workspace">
@@ -92,94 +304,115 @@
 
               <div class="ai-artboard-stage">
                 <div class="ai-ruler-top" aria-hidden="true">
-                  <span>0 mm</span><span>150</span><span>300</span><span>450</span><span>600</span><span data-ruler-max>755 mm</span>
+                  <span>0 mm</span><span>350</span><span>700</span><span>1050</span><span data-ruler-max>1410 mm</span>
                 </div>
                 <div class="dieline-svg-wrap">
-                  <svg class="dieline-svg" data-dieline-svg viewBox="0 0 600 290" role="img" aria-label="Simulated vector RSC carton dieline"></svg>
+                  <svg class="dieline-svg" data-dieline-svg viewBox="0 0 600 340" role="img" aria-label="Simulated Kooka v2.5 full carton proof sheet and RSC dieline"></svg>
                 </div>
                 <div class="ai-legend">
                   <div class="legend-swatches">
-                    <span class="swatch-cut">CUT PATH (SPOT 0.5pt)</span>
-                    <span class="swatch-crease">CREASE / FOLD</span>
+                    <span class="swatch-cut">CUT (SPOT BLACK)</span>
+                    <span class="swatch-crease">CREASE (CYAN)</span>
+                    <span class="swatch-safe">15mm SAFE</span>
+                    <span class="swatch-dim">RED DIMS</span>
                   </div>
-                  <span data-sheet-out style="color:#fff">FLAT SHEET: 755 × 320 mm</span>
+                  <span data-sheet-out style="color:#fff">FLAT SHEET: 1410 × 620 mm · 9 LAYERS</span>
                 </div>
               </div>
 
               <div class="jsx-dialog">
                 <div>
                   <div class="jsx-head">
-                    <span class="jsx-filename">dieline_gen.jsx</span>
-                    <span class="jsx-tag">SIMULATOR</span>
+                    <span class="jsx-filename">Kooka_Dieline_v2.5.jsx</span>
+                    <span class="jsx-tag">PROOF ENGINE</span>
                   </div>
 
-                  <div style="margin:12px 0 14px;">
-                    <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:7px;">Carton Presets</span>
+                  <div style="margin:12px 0 12px;">
+                    <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:7px;">Kooka Carton Presets</span>
                     <div class="jsx-presets">
-                      <button type="button" data-preset="220,140,180" class="active">Standard</button>
-                      <button type="button" data-preset="320,200,120">Flat Mailer</button>
-                      <button type="button" data-preset="160,160,260">Tall Bottle</button>
+                      <button type="button" data-preset="380,310,310" class="active">Kooka Std</button>
+                      <button type="button" data-preset="640,430,410">Daiso Bulk</button>
+                      <button type="button" data-preset="220,150,180">Compact</button>
                     </div>
                   </div>
 
                   <div class="jsx-sliders">
                     <div class="dim-row">
-                      <div class="dim-row-top"><label for="cs-dim-l">Length (L)</label><output data-out="L">220 mm</output></div>
-                      <input id="cs-dim-l" type="range" data-dim="L" min="120" max="360" step="10" value="220">
+                      <div class="dim-row-top"><label for="cs-dim-l">Length (L)</label><output data-out="L">380 mm</output></div>
+                      <input id="cs-dim-l" type="range" data-dim="L" min="160" max="680" step="10" value="380">
                     </div>
                     <div class="dim-row">
-                      <div class="dim-row-top"><label for="cs-dim-w">Width (W)</label><output data-out="W">140 mm</output></div>
-                      <input id="cs-dim-w" type="range" data-dim="W" min="90" max="240" step="10" value="140">
+                      <div class="dim-row-top"><label for="cs-dim-w">Width (W)</label><output data-out="W">310 mm</output></div>
+                      <input id="cs-dim-w" type="range" data-dim="W" min="120" max="460" step="10" value="310">
                     </div>
                     <div class="dim-row">
-                      <div class="dim-row-top"><label for="cs-dim-h">Height (H)</label><output data-out="H">180 mm</output></div>
-                      <input id="cs-dim-h" type="range" data-dim="H" min="100" max="280" step="10" value="180">
+                      <div class="dim-row-top"><label for="cs-dim-h">Height (H)</label><output data-out="H">310 mm</output></div>
+                      <input id="cs-dim-h" type="range" data-dim="H" min="140" max="440" step="10" value="310">
                     </div>
+                  </div>
+
+                  <div class="jsx-toggles" role="group" aria-label="Board finish and safe margin guides">
+                    <button type="button" class="jsx-toggle-btn" data-board="white" aria-pressed="true">White Board</button>
+                    <button type="button" class="jsx-toggle-btn" data-board="kraft" aria-pressed="false">Kraft Board</button>
+                    <button type="button" class="jsx-toggle-btn" data-toggle-safe aria-pressed="true">Safe Guides: ON</button>
                   </div>
                 </div>
 
                 <div class="jsx-footer">
                   <div class="jsx-stat-line">
                     <span>MANUAL: 10+ MIN</span>
-                    <span style="color:var(--ok-green)">JSX: &lt;1 MIN</span>
+                    <span style="color:var(--ok-green)">JSX v2.5: &lt;1 MIN</span>
                   </div>
-                  <button type="button" class="jsx-run-btn" data-jsx-run>▸ Simulate Dieline Paths</button>
+                  <button type="button" class="jsx-run-btn" data-jsx-run>▸ Generate Proof Sheet</button>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
+        <!-- 05. MEASURED OUTCOME -->
         <section class="case-block">
-          <h2>How the Real Illustrator Workflow Operates</h2>
-          <div class="trio-grid" style="padding:12px 0 0;">
-            <div class="panel">
-              <span class="mono" style="color:var(--ai-orange);display:block;margin-bottom:8px;">STEP 01</span>
-              <h3>Enter Dimensions</h3>
-              <p>Input carton Width, Length, and Height directly into the Illustrator ScriptUI dialog.</p>
+          <h2>5. Engineering Discipline &amp; Production Outcome</h2>
+          <p>
+            Written in pure <strong>ES3 ExtendScript (~1,280 lines, zero external dependencies)</strong> verified for Adobe Illustrator CC 2020 through 2027+, v2.5 eliminates manual template resizing, text-box drawing, double cut paths, and filename save errors across daily packaging production.
+          </p>
+
+          <div class="impact-strip">
+            <div class="impact-card">
+              <b>10+ min → &lt;1 min</b>
+              <span>Full pre-press proof sheet (topper, 1:1 dieline, safe margins, red dims &amp; footer) generated in one run.</span>
             </div>
-            <div class="panel">
-              <span class="mono" style="color:var(--ai-orange);display:block;margin-bottom:8px;">STEP 02</span>
-              <h3>Select Carton Colour</h3>
-              <p>Choose kraft brown or white board finish so artwork alignment matches the physical substrate.</p>
+            <div class="impact-card">
+              <b>0 Manual Boxes</b>
+              <span>Every spec cell, Pantone swatch chip, vector tick &amp; revision row is pre-built, aligned, and Auto-ALL-CAPS.</span>
             </div>
-            <div class="panel">
-              <span class="mono" style="color:var(--ai-orange);display:block;margin-bottom:8px;">STEP 03</span>
-              <h3>Auto-Draw Paths</h3>
-              <p>Script generates separated Cut, Crease, and Glue-Tab paths directly onto the active artboard in under 1 minute.</p>
+            <div class="impact-card">
+              <b>100% Sales Parity</b>
+              <span>Preserves Kooka's exact approval layout at every box scale while pre-filling Bitrix-clean <code>_REV00.ai</code> names.</span>
             </div>
           </div>
-        </section>
-
-        <section class="case-block">
-          <h2>Outcome</h2>
-          <p>
-            Using AI-assisted ExtendScript development paired with real packaging production knowledge, the tool cut dieline setup from <strong>10+ minutes down to under 1 minute</strong> while eliminating manual panel-math mistakes across repeat corrugated box orders.
-          </p>
         </section>
       </article>
     </main>
   </div>
+
+  <!-- Accessible Fullscreen Lightbox (<dialog>) -->
+  <dialog id="lightbox" aria-labelledby="lb-title">
+    <div class="lb-top">
+      <div class="lb-title-group">
+        <h2 id="lb-title" data-lb-title></h2>
+        <p data-lb-meta></p>
+      </div>
+      <button type="button" class="btn-ghost mono" data-lb-close aria-label="Close viewer">Close ✕</button>
+    </div>
+    <div class="lb-stage">
+      <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label="Previous frame">‹</button>
+      <div class="lb-media-wrap" data-lb-media></div>
+      <button type="button" class="lb-nav lb-next" data-lb-next aria-label="Next frame">›</button>
+    </div>
+    <div class="lb-thumbs" data-lb-thumbs></div>
+    <div class="sr-only" data-lb-live role="status" aria-live="polite"></div>
+  </dialog>
 
   <nav class="glass-dock" aria-label="Primary navigation">
     <a href="index.html">Home</a>

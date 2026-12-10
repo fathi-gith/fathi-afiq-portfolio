@@ -150,69 +150,139 @@
   }
 
   /* ========================================================================
-     3. CREATIVEFLOW INTERACTIVE ART DIRECTION LENS (Homepage + Case Study)
+     3. CREATIVEFLOW MY — LIVE PRE-FLIGHT & PROMPT STUDIO SPECIMEN
      ======================================================================== */
   function initCreativeFlowLens() {
     const lenses = document.querySelectorAll('[data-cf-lens]');
     if (!lenses.length) return;
 
-    const triggers = {
-      authority: {
-        kicker: 'TRIGGER // QUIET AUTHORITY',
-        headline: 'Restrained dark-glass framing with crisp specular edges that earns trust without shouting.',
-        intent: 'Reference-grade credibility',
-        ratio: 'SAFE ZONE: 1080×1350 SOCIAL'
+    const briefs = {
+      tiktok: {
+        label: 'TIKTOK 9:16',
+        ratioClass: 'ratio-916',
+        ratioText: 'ARTBOARD: 1080×1920 px (9:16) · sRGB',
+        palette: ['#F5F1EB', '#231718', '#D9381E'],
+        textCol: '#231718',
+        pillBg: '#D9381E',
+        pillCol: '#FFFFFF',
+        artHeadline: 'Kopi Kafe RM1.95',
+        artPill: 'TEBUS 11.11',
+        deadZones: `
+          <div class="cf-deadzone cf-dz-top">TOP 240px</div>
+          <div class="cf-deadzone cf-dz-right">200px</div>
+          <div class="cf-deadzone cf-dz-bottom">660px BASKET</div>
+        `,
+        beam: 'radial-gradient(circle at 80% 18%, rgba(217,56,30,0.22), transparent 52%), linear-gradient(155deg, #17121b 0%, #09090f 70%)',
+        basePrompt: 'Scene: Macro high-speed cold brew coffee bottle on frosted travertine plinth, clean negative space inside central 9:16 safe window (clear of bottom 660px TikTok basket). Palette: 60% iced-milk #F5F1EB, 30% espresso #231718, 10% vermilion #D9381E cap seal. ZERO text or logos.',
+        posterPrompt: 'Poster Concept: KilatBrew 11.11 Cold Brew vertical ad. Headline "Kopi Kafe RM1.95/Cawan" locked above center safe zone; shortened BM CTA pill (<18 chars) clear of TikTok right 200px rail & bottom 660px basket. High-key condensation lighting.',
+        guardrails: [
+          { text: 'BM CTA +69% OVERFLOW GUARD', tone: 'is-warn' },
+          { text: '660PX BASKET CLEAR', tone: '' },
+          { text: '11.11 OCCASION LOCK', tone: 'is-ok' }
+        ],
+        trackB: 'TRACK B: Layer 01 TikTok_9x16_SafeZone.svg + 60-30-10 Swatch Card ready.'
       },
-      tension: {
-        kicker: 'TRIGGER // SHARP TENSION',
-        headline: 'High-contrast silhouette against deep obsidian — stops thumb scroll with deliberate edge.',
-        intent: 'Immediate focal hook',
-        ratio: 'SAFE ZONE: TIKTOK 660PX GUARD'
+      shopee: {
+        label: 'SHOPEE 1:1',
+        ratioClass: 'ratio-11',
+        ratioText: 'ARTBOARD: 1080×1080 px (1:1) · sRGB',
+        palette: ['#F5F1EB', '#231718', '#D9381E'],
+        textCol: '#231718',
+        pillBg: '#D9381E',
+        pillCol: '#FFFFFF',
+        artHeadline: '2 Botol RM39',
+        artPill: '11.11 COMBO',
+        deadZones: `<div class="cf-deadzone cf-dz-shopee">SHOPEE 200px FRAME</div>`,
+        beam: 'radial-gradient(circle at 22% 18%, rgba(245,241,235,0.16), transparent 52%), linear-gradient(155deg, #16141c 0%, #09090f 70%)',
+        basePrompt: 'Scene: Twin-pack cold brew concentrate bottles centered in upper 78% composition, leaving bottom 200px clear for Shopee 11.11 Seller Centre frame overlay. Palette: #F5F1EB studio backdrop, #231718 shadow anchors, #D9381E physical promo tag. ZERO text.',
+        posterPrompt: 'Poster Concept: Shopee 1:1 11.11 Main Cover. Hero twin bottles elevated above 200px campaign frame; bold "2 Botol RM39" price anchor passes 180px mobile thumbnail squint test. Crisp sunlit studio lighting.',
+        guardrails: [
+          { text: 'SHOPEE 200PX FRAME CLEAR', tone: 'is-warn' },
+          { text: '180PX THUMBNAIL SQUINT OK', tone: 'is-ok' },
+          { text: 'NO HALLUCINATED TEXT', tone: '' }
+        ],
+        trackB: 'TRACK B: Layer 01 Shopee_1x1_200pxGuard.svg + Adobe CC Layer Blueprint.'
       },
-      warmth: {
-        kicker: 'TRIGGER // EDITORIAL CRAFT',
-        headline: 'Balanced tactile hierarchy with generous breathing room so product form and copy convert.',
-        intent: 'Clarity & shelf recall',
-        ratio: 'SAFE ZONE: SHOPEE 200PX GUARD'
+      kooka: {
+        label: '4:5 B2B KOOKA',
+        ratioClass: 'ratio-45',
+        ratioText: 'ARTBOARD: 1080×1350 px (4:5) · B2B FMCG',
+        palette: ['#1E293B', '#F1F5F9', '#D97706'],
+        textCol: '#F1F5F9',
+        pillBg: '#D97706',
+        pillCol: '#111827',
+        artHeadline: 'Bulk Clearance',
+        artPill: 'END-YEAR',
+        deadZones: `<div class="cf-deadzone cf-dz-bleed"></div>`,
+        beam: 'radial-gradient(circle at 82% 20%, rgba(217,119,6,0.26), transparent 50%), linear-gradient(155deg, #0f172a 0%, #06080f 72%)',
+        basePrompt: 'Scene: Stacked multi-unit commercial paper cartons on matte slate studio floor (#1E293B). Auto-detected dark backdrop (luminance 0.14 < 0.42): directional key + crisp rim lighting. 10% amber (#D97706) anchored to physical matte tray. Zero B2B jargon, zero text.',
+        posterPrompt: 'Poster Concept: Kooka Paper End-Year Bulk Clearance (4:5). Industrial slate #1E293B surface with directional rim light, precision silver #F1F5F9 specs, clearance amber #D97706 badge. Strict End-Year occasion lock (zero Raya/festive drift).',
+        guardrails: [
+          { text: 'LUMINANCE < 0.42 → KEY + RIM', tone: 'is-warn' },
+          { text: '10% ACCENT → MATTE TRAY', tone: 'is-ok' },
+          { text: 'NO RAYA COPY DRIFT', tone: '' }
+        ],
+        trackB: 'TRACK B: Layer 01 Kooka_4x5_SafeZone.svg + Dark-Backdrop Spec Sheet.'
       }
     };
 
-    const lights = {
-      rim: {
-        label: 'STUDIO RIM',
-        bg: 'radial-gradient(circle at 82% 18%, rgba(155,123,255,0.44), transparent 54%), linear-gradient(155deg, #130f26 0%, #07070c 68%)',
-        spec: '35° amethyst rim + matte key · 60-30-10 dark studio'
+    const modes = {
+      base: {
+        label: 'BASE SCENE',
+        kicker: 'TRACK A // BASE SCENE (ZERO-TEXT COMPOSITE PLATE)'
       },
-      noir: {
-        label: 'HARD NOIR',
-        bg: 'linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.02) 32%, #030305 62%)',
-        spec: '15° hard slit key · deep shadow falloff · high contrast'
-      },
-      lightbox: {
-        label: 'PRINT LIGHTBOX',
-        bg: 'radial-gradient(circle at 50% 45%, rgba(226,217,255,0.28), rgba(40,34,68,0.28) 52%, #090910 92%)',
-        spec: '5000K diffused studio illumination · CMYK print safe'
+      poster: {
+        label: 'FULL POSTER',
+        kicker: 'TRACK A // FULL CONCEPT POSTER (BM/EN COPY LOCKED)'
       }
     };
 
     lenses.forEach((root) => {
-      const state = { trigger: 'authority', light: 'rim' };
+      const state = { brief: 'tiktok', mode: 'base' };
       const beam = root.querySelector('[data-cf-beam]');
+      const artboard = root.querySelector('[data-cf-artboard]');
+      const swatches = root.querySelector('[data-cf-swatches]');
+      const hexRow = root.querySelector('[data-cf-hex]');
       const kicker = root.querySelector('[data-cf-kicker]');
       const headline = root.querySelector('[data-cf-headline]');
+      const guardsEl = root.querySelector('[data-cf-guards]');
       const directive = root.querySelector('[data-cf-directive]');
       const ratio = root.querySelector('[data-cf-ratio]');
       const readout = root.querySelector('[data-cf-readout]');
 
       const render = () => {
-        const t = triggers[state.trigger];
-        const l = lights[state.light];
-        if (beam) beam.style.background = l.bg;
-        if (kicker) kicker.textContent = t.kicker;
-        if (headline) headline.textContent = t.headline;
-        if (directive) directive.textContent = `LIGHT: ${l.spec} · INTENT: ${t.intent}`;
-        if (ratio) ratio.textContent = t.ratio;
-        if (readout) readout.textContent = `${state.trigger.toUpperCase()} · ${l.label}`;
+        const b = briefs[state.brief];
+        const m = modes[state.mode];
+        if (beam) beam.style.background = b.beam;
+        if (artboard) {
+          artboard.className = `cf-artboard ${b.ratioClass}`;
+          artboard.style.background = b.palette[0];
+          const innerHtml = state.mode === 'poster'
+            ? `<div class="cf-artboard-inner">
+                 <span class="cf-artboard-headline" style="color:${b.textCol}">${b.artHeadline}</span>
+                 <span class="cf-artboard-pill" style="background:${b.pillBg};color:${b.pillCol}">${b.artPill}</span>
+               </div>`
+            : `<div class="cf-artboard-inner">
+                 <span class="cf-artboard-pill" style="background:rgba(0,0,0,0.45);color:#fff;border:1px dashed rgba(255,255,255,0.45)">ZERO-TEXT PLATE</span>
+               </div>`;
+          artboard.innerHTML = `${b.deadZones}${innerHtml}`;
+        }
+        if (swatches) {
+          swatches.innerHTML = b.palette.map((c) => `<span style="background:${c}"></span>`).join('');
+        }
+        if (hexRow) {
+          hexRow.innerHTML = b.palette.map((c) => `<span>${c}</span>`).join('');
+        }
+        if (kicker) kicker.textContent = m.kicker;
+        if (headline) headline.textContent = state.mode === 'base' ? b.basePrompt : b.posterPrompt;
+        if (guardsEl) {
+          guardsEl.innerHTML = b.guardrails
+            .map((g) => `<span class="cf-guard-chip ${g.tone}">${g.text}</span>`)
+            .join('');
+        }
+        if (directive) directive.textContent = b.trackB;
+        if (ratio) ratio.textContent = b.ratioText;
+        if (readout) readout.textContent = `${b.label} · ${m.label}`;
       };
 
       root.querySelectorAll('[data-cf-group]').forEach((group) => {
@@ -714,7 +784,7 @@
   }
 
   /* ========================================================================
-     6. LIVE INTERACTIVE ILLUSTRATOR .JSX CARTON DIELINE SIMULATOR
+     6. LIVE INTERACTIVE KOOKA DIELINE GENERATOR v2.5 PROOF SHEET SIMULATOR
      ======================================================================== */
   function initDielineSimulator() {
     const sims = document.querySelectorAll('[data-dieline-sim]');
@@ -734,6 +804,9 @@
       const runBtn = root.querySelector('[data-jsx-run]');
       if (!inL || !inW || !inH || !svg) return;
 
+      let boardMode = 'white';
+      let showSafe = true;
+
       function draw(pulse = false) {
         const L = Number(inL.value);
         const W = Number(inW.value);
@@ -742,26 +815,39 @@
         if (outW) outW.textContent = `${W} mm`;
         if (outH) outH.textContent = `${H} mm`;
 
-        const glueTab = 35;
+        const glueTab = 30;
         const flap = Math.round(W * 0.5);
         const flatW = glueTab + L + W + L + W;
         const flatH = flap + H + flap;
 
-        if (docName) docName.textContent = `RSC_${L}x${W}x${H}mm.ai · INTERACTIVE SIMULATOR`;
-        if (sheetOut) sheetOut.textContent = `FLAT SHEET: ${flatW} × ${flatH} mm`;
+        if (docName) docName.textContent = `Task #1234 [CARTON] KOOKA_${L}x${W}x${H}_REV00.ai · CMYK`;
+        if (sheetOut) sheetOut.textContent = `FLAT SHEET: ${flatW} × ${flatH} mm · 9 LAYERS`;
         if (rulerMax) rulerMax.textContent = `${flatW} mm`;
 
-        const scale = Math.min(540 / flatW, 222 / flatH);
+        // White Kooka Proof Sheet Paper inside the dark Illustrator canvas
+        const paperX = 22;
+        const paperY = 8;
+        const paperW = 556;
+        const paperH = 324;
+        const padX = 16;
+        const hdrX = paperX + padX;
+        const hdrW = paperW - padX * 2;
+        const hdrY = paperY + 12;
+
+        // Dieline centered proportionally between Topper & Footer
+        const availW = 420;
+        const availH = 134;
+        const scale = Math.min(availW / flatW, availH / flatH);
         const sG = glueTab * scale;
         const sL = L * scale;
         const sW = W * scale;
         const sH = H * scale;
         const sF = flap * scale;
-
         const totalW = sG + sL + sW + sL + sW;
         const totalH = sF + sH + sF;
-        const ox = (600 - totalW) / 2;
-        const oy = (290 - totalH) / 2;
+
+        const ox = paperX + (paperW - totalW) / 2;
+        const oy = 114 + (availH - totalH) / 2;
 
         const x0 = ox;
         const x1 = x0 + sG;
@@ -773,42 +859,159 @@
         const y0 = oy;
         const y1 = oy + sF;
         const y2 = y1 + sH;
-        const bevel = Math.min(10, sG * 0.35);
-        const slot = 2.5;
+        const y3 = y2 + sF;
+
+        const bevel = Math.min(7, sG * 0.35);
+        const hs = Math.max(1.1, Math.min(2.2, 1.5 * scale));
+        const boardFill = boardMode === 'kraft' ? '#dfc19c' : '#ffffff';
+        const safePx = Math.min(15 * scale, sW * 0.25, sH * 0.25);
+
+        // Single continuous Spot Black CUT contour with U-slots & beveled glue flap (zero double lines)
+        const cutContour = [
+          [x1, y0],
+          [x2 - hs, y0], [x2 - hs, y1], [x2 + hs, y1], [x2 + hs, y0],
+          [x3 - hs, y0], [x3 - hs, y1], [x3 + hs, y1], [x3 + hs, y0],
+          [x4 - hs, y0], [x4 - hs, y1], [x4 + hs, y1], [x4 + hs, y0],
+          [x5, y0], [x5, y3],
+          [x4 + hs, y3], [x4 + hs, y2], [x4 - hs, y2], [x4 - hs, y3],
+          [x3 + hs, y3], [x3 + hs, y2], [x3 - hs, y2], [x3 - hs, y3],
+          [x2 + hs, y3], [x2 + hs, y2], [x2 - hs, y2], [x2 - hs, y3],
+          [x1, y3], [x1, y2],
+          [x0, y2 - bevel], [x0, y1 + bevel], [x1, y1]
+        ].map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+
+        const safeBoxes = showSafe && safePx > 1.5 ? [
+          [x1, sL], [x2, sW], [x3, sL], [x4, sW]
+        ].map(([px, pw]) =>
+          `<rect class="safe-guide" x="${(px + safePx).toFixed(1)}" y="${(y1 + safePx).toFixed(1)}" width="${Math.max(2, pw - safePx * 2).toFixed(1)}" height="${Math.max(2, sH - safePx * 2).toFixed(1)}" />`
+        ).join('') : '';
+
+        const panelTxt = (sH > 24) ? `
+          <text class="panel-guide-txt" x="${(x1 + sL / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">FRONT</text>
+          <text class="panel-guide-txt" x="${(x2 + sW / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">SIDE</text>
+          <text class="panel-guide-txt" x="${(x3 + sL / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">BACK</text>
+          <text class="panel-guide-txt" x="${(x4 + sW / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">SIDE</text>
+        ` : '';
+
+        // Red CAD Witness Dimensions (Top panels, Right heights, Bottom & Left flat-sheet totals)
+        const dimTopY = y0 - 11;
+        const dimBotY = y3 + 12;
+        const dimLeftX = x0 - 13;
+        const dimRightX = x5 + 12;
+        const tick = (tx, ty) => `<line class="dim-line" x1="${(tx - 2).toFixed(1)}" y1="${(ty + 2).toFixed(1)}" x2="${(tx + 2).toFixed(1)}" y2="${(ty - 2).toFixed(1)}" />`;
 
         svg.innerHTML = `
-          <polygon class="cut-line" points="${x0},${y1 + bevel} ${x1},${y1} ${x1},${y2} ${x0},${y2 - bevel}" />
-          <rect class="cut-line" x="${x1}" y="${y1}" width="${sL}" height="${sH}" />
-          <rect class="cut-line" x="${x2}" y="${y1}" width="${sW}" height="${sH}" />
-          <rect class="cut-line" x="${x3}" y="${y1}" width="${sL}" height="${sH}" />
-          <rect class="cut-line" x="${x4}" y="${y1}" width="${sW}" height="${sH}" />
-          <rect class="cut-line" x="${x1 + slot}" y="${y0}" width="${sL - slot * 2}" height="${sF}" />
-          <rect class="cut-line" x="${x2 + slot}" y="${y0 + 3}" width="${sW - slot * 2}" height="${sF - 3}" />
-          <rect class="cut-line" x="${x3 + slot}" y="${y0}" width="${sL - slot * 2}" height="${sF}" />
-          <rect class="cut-line" x="${x4 + slot}" y="${y0 + 3}" width="${sW - slot * 2}" height="${sF - 3}" />
-          <rect class="cut-line" x="${x1 + slot}" y="${y2}" width="${sL - slot * 2}" height="${sF}" />
-          <rect class="cut-line" x="${x2 + slot}" y="${y2}" width="${sW - slot * 2}" height="${sF - 3}" />
-          <rect class="cut-line" x="${x3 + slot}" y="${y2}" width="${sL - slot * 2}" height="${sF}" />
-          <rect class="cut-line" x="${x4 + slot}" y="${y2}" width="${sW - slot * 2}" height="${sF - 3}" />
-          <line class="crease-line" x1="${x1}" y1="${y1}" x2="${x5}" y2="${y1}" />
-          <line class="crease-line" x1="${x1}" y1="${y2}" x2="${x5}" y2="${y2}" />
-          <line class="crease-line" x1="${x1}" y1="${y1}" x2="${x1}" y2="${y2}" />
-          <line class="crease-line" x1="${x2}" y1="${y1}" x2="${x2}" y2="${y2}" />
-          <line class="crease-line" x1="${x3}" y1="${y1}" x2="${x3}" y2="${y2}" />
-          <line class="crease-line" x1="${x4}" y1="${y1}" x2="${x4}" y2="${y2}" />
-          ${[[x1, y1], [x2, y1], [x3, y1], [x4, y1], [x5, y1], [x1, y2], [x2, y2], [x3, y2], [x4, y2], [x5, y2]]
-            .map(([px, py]) => `<rect class="anchor-pt" x="${px - 2.2}" y="${py - 2.2}" width="4.4" height="4.4" />`)
-            .join('')}
-          <text class="dim-text" x="${x1 + sL / 2}" y="${y1 + sH / 2 + 4}">L ${L}</text>
-          <text class="dim-text" x="${x2 + sW / 2}" y="${y1 + sH / 2 + 4}" fill="#c4b5fd">W ${W}</text>
-          <text class="dim-text" x="${x3 + sL / 2}" y="${y1 + sH / 2 + 4}">L ${L}</text>
-          <text class="dim-text" x="${x4 + sW / 2}" y="${y1 + sH / 2 + 4}" fill="#c4b5fd">W ${W}</text>
-          <text class="dim-text" x="${x5 + 24}" y="${y1 + sH / 2 + 4}" fill="#ff9a00">H ${H}</text>
+          <!-- White Proof Sheet Artboard -->
+          <rect class="sheet-paper" x="${paperX}" y="${paperY}" width="${paperW}" height="${paperH}" rx="2" />
+
+          <!-- Mini Kooka v2.5 Topper (Thick Master Frame + Inset Child Tables) -->
+          <text x="${hdrX}" y="${hdrY + 6}" fill="#22803e" font-family="DM Sans, sans-serif" font-size="6.8" font-weight="700">KOOKA PAPER MANUFACTURING SDN BHD</text>
+          <rect x="${hdrX}" y="${hdrY + 9}" width="92" height="10" fill="#e9f0e8" stroke="#18181b" stroke-width="0.6" />
+          <text x="${hdrX + 46}" y="${hdrY + 16}" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="5.3" font-weight="700" text-anchor="middle">ARTWORK SPECIFICATION</text>
+          <text x="${hdrX + hdrW - 76}" y="${hdrY + 16}" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="5.3" font-weight="700" text-anchor="end">PART NUMBER:</text>
+          <rect x="${hdrX + hdrW - 73}" y="${hdrY + 9}" width="73" height="10" fill="#fff" stroke="#18181b" stroke-width="0.8" />
+          <text x="${hdrX + hdrW - 36.5}" y="${hdrY + 16}" fill="#111" font-family="JetBrains Mono, monospace" font-size="5.3" font-weight="700" text-anchor="middle">KP-${L}</text>
+
+          <!-- Thick Parent Box -->
+          <rect x="${hdrX}" y="${hdrY + 21}" width="${hdrW}" height="52" fill="#fff" stroke="#111" stroke-width="1.35" />
+          <!-- Inset Left Spec Table -->
+          <rect x="${hdrX + 3}" y="${hdrY + 24}" width="252" height="46" fill="none" stroke="#333" stroke-width="0.55" />
+          <line x1="${hdrX + 74}" y1="${hdrY + 24}" x2="${hdrX + 74}" y2="${hdrY + 60}" stroke="#333" stroke-width="0.5" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 34}" x2="${hdrX + 255}" y2="${hdrY + 34}" stroke="#555" stroke-width="0.4" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 44}" x2="${hdrX + 255}" y2="${hdrY + 44}" stroke="#555" stroke-width="0.4" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 54}" x2="${hdrX + 255}" y2="${hdrY + 54}" stroke="#555" stroke-width="0.4" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 60}" x2="${hdrX + 255}" y2="${hdrY + 60}" stroke="#333" stroke-width="0.5" />
+          <text x="${hdrX + 7}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">LOGO NAME</text>
+          <text x="${hdrX + 78}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8">KOOKA PAPER</text>
+          <text x="${hdrX + 7}" y="${hdrY + 41}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">MEASUREMENT</text>
+          <text x="${hdrX + 78}" y="${hdrY + 41}" fill="#111" font-family="JetBrains Mono, monospace" font-size="4.7">${L}MM(L) X ${W}MM(W) X ${H}MM(H)</text>
+          <text x="${hdrX + 7}" y="${hdrY + 51}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">MATERIAL / SPEC</text>
+          <text x="${hdrX + 78}" y="${hdrY + 51}" fill="#71717a" font-family="DM Sans, sans-serif" font-size="4.6">${boardMode === 'kraft' ? 'KRAFT CORRUGATED' : 'WHITE CORRUGATED'} · AUTO CAPS</text>
+          <text x="${hdrX + 7}" y="${hdrY + 67}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.4" font-weight="700">REMARK   FINISHING: GLUE [ ] STITCH [ ] NON [ ]</text>
+          <text x="${hdrX + 252}" y="${hdrY + 67}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.1" font-style="italic" text-decoration="underline" text-anchor="end">*-10MM EXTRA LENGTH*</text>
+
+          <!-- Inset Right Printed Color + Pantone Swatches + Blank Rev Table -->
+          <rect x="${hdrX + 261}" y="${hdrY + 24}" width="62" height="23" fill="none" stroke="#333" stroke-width="0.55" />
+          <text x="${hdrX + 292}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.4" font-weight="700" text-anchor="middle">PRINTED COLOR</text>
+          <text x="${hdrX + 266}" y="${hdrY + 42}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.3" font-weight="700">PANTONE</text>
+          <rect x="${hdrX + 306}" y="${hdrY + 35}" width="11" height="9" fill="#fff" stroke="#111" stroke-width="0.55" />
+          <path d="M${hdrX + 308.5} ${hdrY + 39.5} L${hdrX + 310.5} ${hdrY + 41.8} L${hdrX + 314.8} ${hdrY + 37.2}" fill="none" stroke="#111" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Dual-Zone Pantone Swatch Grid (10 slots with Pantone 476 U filled in slot 1) -->
+          <rect x="${hdrX + 327}" y="${hdrY + 24}" width="194" height="23" fill="#fff" stroke="#333" stroke-width="0.55" />
+          <rect x="${hdrX + 329.5}" y="${hdrY + 30.5}" width="34" height="14" fill="#6b564a" />
+          <text x="${hdrX + 330}" y="${hdrY + 29}" fill="#111" font-family="DM Sans, sans-serif" font-size="3.9" font-weight="700">1  476 U</text>
+          ${[1, 2, 3, 4].map((i) => `<line x1="${hdrX + 327 + i * 38.8}" y1="${hdrY + 24}" x2="${hdrX + 327 + i * 38.8}" y2="${hdrY + 47}" stroke="#71717a" stroke-width="0.4" />`).join('')}
+
+          <!-- Blank Revision Table -->
+          <rect x="${hdrX + 261}" y="${hdrY + 50}" width="260" height="20" fill="#fff" stroke="#333" stroke-width="0.55" />
+          <rect x="${hdrX + 261}" y="${hdrY + 50}" width="260" height="6.5" fill="#ececf0" stroke="#333" stroke-width="0.45" />
+          <text x="${hdrX + 286}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">REV. NO.</text>
+          <text x="${hdrX + 340}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">DATE</text>
+          <text x="${hdrX + 440}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">REMARK</text>
+
+          <!-- Non-Printing Board Fill (White or Kraft) -->
+          <polygon fill="${boardFill}" points="${cutContour}" />
+
+          <!-- Spot Black Single Contour CUT + Spot Cyan Dashed CREASE + 15mm Safe Margin Guides -->
+          <polygon class="cut-line" points="${cutContour}" />
+          <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x2 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
+          <line class="crease-line" x1="${(x2 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x3 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
+          <line class="crease-line" x1="${(x3 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x4 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
+          <line class="crease-line" x1="${(x4 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${y1.toFixed(1)}" />
+          <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x2 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
+          <line class="crease-line" x1="${(x2 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x3 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
+          <line class="crease-line" x1="${(x3 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x4 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
+          <line class="crease-line" x1="${(x4 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${y2.toFixed(1)}" />
+          <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y2.toFixed(1)}" />
+          <line class="crease-line" x1="${x2.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />
+          <line class="crease-line" x1="${x3.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x3.toFixed(1)}" y2="${y2.toFixed(1)}" />
+          <line class="crease-line" x1="${x4.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x4.toFixed(1)}" y2="${y2.toFixed(1)}" />
+          ${safeBoxes}
+          ${panelTxt}
+
+          <!-- Red CAD Technical Dimensions (All Panel & Flat Sheet Measurements) -->
+          <line class="dim-line" x1="${x1.toFixed(1)}" y1="${dimTopY.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${dimTopY.toFixed(1)}" />
+          ${tick(x1, dimTopY)}${tick(x2, dimTopY)}${tick(x3, dimTopY)}${tick(x4, dimTopY)}${tick(x5, dimTopY)}
+          <text class="dim-text" x="${((x1 + x2) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${L} mm</text>
+          <text class="dim-text" x="${((x2 + x3) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${W} mm</text>
+          <text class="dim-text" x="${((x3 + x4) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${L} mm</text>
+          <text class="dim-text" x="${((x4 + x5) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${W} mm</text>
+
+          <line class="dim-line" x1="${x0.toFixed(1)}" y1="${dimBotY.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${dimBotY.toFixed(1)}" />
+          ${tick(x0, dimBotY)}${tick(x5, dimBotY)}
+          <text class="dim-text" x="${((x0 + x5) / 2).toFixed(1)}" y="${(dimBotY + 8.5).toFixed(1)}">${flatW} mm</text>
+
+          <line class="dim-line" x1="${dimLeftX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${dimLeftX.toFixed(1)}" y2="${y3.toFixed(1)}" />
+          ${tick(dimLeftX, y0)}${tick(dimLeftX, y3)}
+          <text class="dim-text" x="${(dimLeftX - 16).toFixed(1)}" y="${((y0 + y3) / 2 + 2.5).toFixed(1)}">${flatH}</text>
+
+          <line class="dim-line" x1="${dimRightX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${dimRightX.toFixed(1)}" y2="${y3.toFixed(1)}" />
+          ${tick(dimRightX, y0)}${tick(dimRightX, y1)}${tick(dimRightX, y2)}${tick(dimRightX, y3)}
+          <text class="dim-text" x="${(dimRightX + 16).toFixed(1)}" y="${((y1 + y2) / 2 + 2.5).toFixed(1)}">${H}</text>
+
+          <!-- Mini Kooka Footer: 3-Line Legend + Rounded Customer Approval Card -->
+          <line x1="${hdrX}" y1="296" x2="${hdrX + 18}" y2="296" stroke="#111" stroke-width="1.1" />
+          <text x="${hdrX + 23}" y="298" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Cut Line (Spot Black — Overprint)</text>
+          <line x1="${hdrX}" y1="305" x2="${hdrX + 18}" y2="305" stroke="#00aeef" stroke-width="1.1" stroke-dasharray="3 2" />
+          <text x="${hdrX + 23}" y="307" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Crease / Fold Line (Spot Cyan Dashed)</text>
+          <line x1="${hdrX}" y1="314" x2="${hdrX + 18}" y2="314" stroke="#dc2626" stroke-width="1.1" />
+          <text x="${hdrX + 23}" y="316" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Carton &amp; Flat Sheet Measurement</text>
+
+          <text x="${hdrX + 235}" y="289" fill="#111" font-family="DM Sans, sans-serif" font-size="5" font-weight="700" text-decoration="underline">FOR CUSTOMER USE ONLY</text>
+          <rect x="${hdrX + 230}" y="292" width="294" height="30" rx="5" fill="#fff" stroke="#111" stroke-width="0.9" />
+          <text x="${hdrX + 239}" y="300" fill="#111" font-family="DM Sans, sans-serif" font-size="4.5" font-weight="700" text-decoration="underline">IMPORTANT NOTES ABOUT DIGITAL PROOFS</text>
+          <text x="${hdrX + 239}" y="308" fill="#52525b" font-family="DM Sans, sans-serif" font-size="4">* Registration tolerance +/- 1mm · Refer to Pantone Solid Uncoated</text>
+          <text x="${hdrX + 239}" y="315" fill="#52525b" font-family="DM Sans, sans-serif" font-size="4">* Signing confirms spelling, dimensions, layout &amp; colours.</text>
+          <text x="${hdrX + 412}" y="300" fill="#111" font-family="DM Sans, sans-serif" font-size="4.5" font-weight="700" text-decoration="underline">CUSTOMER APPROVAL</text>
+          <rect x="${hdrX + 412}" y="304" width="6.5" height="6.5" fill="#fff" stroke="#111" stroke-width="0.6" />
+          <text x="${hdrX + 422}" y="309" fill="#111" font-family="DM Sans, sans-serif" font-size="4.1" font-weight="700">PROCEED WITH ARTWORK</text>
+          <text x="${hdrX + 412}" y="318" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="4">DATE: ________   Sign/Chop: ________</text>
         `;
 
         if (pulse && !prefersReducedMotion() && typeof svg.animate === 'function') {
           svg.animate(
-            [{ opacity: 0.45, transform: 'scale(0.985)' }, { opacity: 1, transform: 'scale(1)' }],
+            [{ opacity: 0.55, transform: 'scale(0.988)' }, { opacity: 1, transform: 'scale(1)' }],
             { duration: 220, easing: 'ease-out' }
           );
         }
@@ -827,6 +1030,27 @@
           draw(true);
         });
       });
+
+      root.querySelectorAll('[data-board]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          boardMode = btn.dataset.board;
+          root.querySelectorAll('[data-board]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn))
+          );
+          draw(false);
+        });
+      });
+
+      const safeBtn = root.querySelector('[data-toggle-safe]');
+      if (safeBtn) {
+        safeBtn.addEventListener('click', () => {
+          showSafe = !showSafe;
+          safeBtn.setAttribute('aria-pressed', String(showSafe));
+          safeBtn.textContent = showSafe ? 'Safe Guides: ON' : 'Safe Guides: OFF';
+          draw(false);
+        });
+      }
+
       if (runBtn) runBtn.addEventListener('click', () => draw(true));
       draw(false);
     });
@@ -1016,12 +1240,48 @@
     });
   }
 
+  /* ========================================================================
+     5b. CASE STUDY SPECIMEN LIGHTBOX (Click-to-Zoom on Case Study Figures)
+     ======================================================================== */
+  function initCaseSpecimenLightbox(lightbox) {
+    if (!lightbox) return;
+    const triggers = Array.from(document.querySelectorAll('[data-specimen-zoom]'));
+    if (!triggers.length) return;
+
+    const frames = triggers.map((btn) => {
+      const img = btn.querySelector('img');
+      return {
+        type: 'image',
+        src: btn.dataset.zoomSrc || (img ? img.getAttribute('src') : ''),
+        alt: btn.dataset.zoomTitle || (img ? img.getAttribute('alt') : 'Case Study Specimen')
+      };
+    });
+
+    const pageTitle = document.querySelector('h1')?.textContent?.trim() || 'Case Study Specimen';
+    const pageClient = document.querySelector('[data-specimen-client]')?.textContent?.trim() || 'Production Engineering';
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        lightbox.open(
+          {
+            title: btn.dataset.zoomTitle || pageTitle,
+            client: pageClient,
+            frames
+          },
+          idx,
+          btn
+        );
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initSurfaceMode();
     initCutoutBacklight();
     initCreativeFlowLens();
     const lightbox = createLightboxController();
     initStudioVault(lightbox);
+    initCaseSpecimenLightbox(lightbox);
     initDielineSimulator();
     initUtilityActions();
     initTriggerMotion();
