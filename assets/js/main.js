@@ -784,7 +784,9 @@
   }
 
   /* ========================================================================
-     6. LIVE INTERACTIVE KOOKA DIELINE GENERATOR v2.5 PROOF SHEET SIMULATOR
+     6. LIVE INTERACTIVE KOOKA PACKAGING AUTOMATION SUITE v3.2 SIMULATOR
+        Supports Carton (RSC), Polybag (5-Zone Auto-Fold), and Logo Napkin
+        (Coin-Edge / Quilted Emboss + 1-Click 2-Ink Plate Separator!)
      ======================================================================== */
   function initDielineSimulator() {
     const sims = document.querySelectorAll('[data-dieline-sim]');
@@ -794,37 +796,135 @@
       const inL = root.querySelector('[data-dim="L"]');
       const inW = root.querySelector('[data-dim="W"]');
       const inH = root.querySelector('[data-dim="H"]');
+      const inPbW = root.querySelector('[data-pb="W"]');
+      const inPbL = root.querySelector('[data-pb="L"]');
+      const inPbSG = root.querySelector('[data-pb="SG"]');
       const outL = root.querySelector('[data-out="L"]');
       const outW = root.querySelector('[data-out="W"]');
       const outH = root.querySelector('[data-out="H"]');
+      const outPbW = root.querySelector('[data-out="pbW"]');
+      const outPbL = root.querySelector('[data-out="pbL"]');
+      const outPbSG = root.querySelector('[data-out="pbSG"]');
       const svg = root.querySelector('[data-dieline-svg]');
       const docName = root.querySelector('[data-ai-doc]');
+      const scriptLabel = root.querySelector('[data-ai-script]');
       const sheetOut = root.querySelector('[data-sheet-out]');
+      const rulerTop = root.querySelector('.ai-ruler-top');
       const rulerMax = root.querySelector('[data-ruler-max]');
       const runBtn = root.querySelector('[data-jsx-run]');
       if (!inL || !inW || !inH || !svg) return;
 
+      function updateRuler(maxMM) {
+        if (rulerTop) {
+          const spans = rulerTop.querySelectorAll('span');
+          if (spans.length === 5) {
+            spans[0].textContent = '0 mm';
+            spans[1].textContent = String(Math.round(maxMM * 0.25));
+            spans[2].textContent = String(Math.round(maxMM * 0.5));
+            spans[3].textContent = String(Math.round(maxMM * 0.75));
+            spans[4].textContent = `${maxMM} mm`;
+            return;
+          }
+        }
+        if (rulerMax) rulerMax.textContent = `${maxMM} mm`;
+      }
+
+      let activeMode = 'carton';
       let boardMode = 'white';
       let showSafe = true;
+      let pbSealPos = 'bottom';
+      let pbAutoFold = true;
+      let pbBodyVal = 190;
+      let nkSize = '24';
+      let nkEmboss = 'border';
+      let nkSeparated = true;
+
+      const arrow = (x, y, dx, dy, col) => {
+        const len = 4.2;
+        const hw = 1.9;
+        const bx = x - dx * len;
+        const by = y - dy * len;
+        const px = -dy * hw;
+        const py = dx * hw;
+        return `<polygon fill="${col}" points="${x.toFixed(1)},${y.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" />`;
+      };
+
+      function renderMiniHeader(hdrX, hdrY, hdrW, measText, row6Label, row6Val, extraNote, swatchesHtml) {
+        return `
+          <text x="${hdrX}" y="${hdrY + 6}" fill="#22803e" font-family="DM Sans, sans-serif" font-size="6.8" font-weight="700">KOOKA PAPER MANUFACTURING SDN BHD</text>
+          <rect x="${hdrX}" y="${hdrY + 9}" width="92" height="10" fill="#e9f0e8" stroke="#18181b" stroke-width="0.6" />
+          <text x="${hdrX + 46}" y="${hdrY + 16}" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="5.3" font-weight="700" text-anchor="middle">ARTWORK SPECIFICATION</text>
+          <text x="${hdrX + hdrW - 76}" y="${hdrY + 16}" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="5.3" font-weight="700" text-anchor="end">PART NUMBER:</text>
+          <rect x="${hdrX + hdrW - 73}" y="${hdrY + 9}" width="73" height="10" fill="#fff" stroke="#18181b" stroke-width="0.8" />
+          <text x="${hdrX + hdrW - 36.5}" y="${hdrY + 16}" fill="#111" font-family="JetBrains Mono, monospace" font-size="5.3" font-weight="700" text-anchor="middle">KP-V32</text>
+
+          <rect x="${hdrX}" y="${hdrY + 21}" width="${hdrW}" height="52" fill="#fff" stroke="#111" stroke-width="1.35" />
+          <rect x="${hdrX + 3}" y="${hdrY + 24}" width="252" height="46" fill="none" stroke="#333" stroke-width="0.55" />
+          <line x1="${hdrX + 74}" y1="${hdrY + 24}" x2="${hdrX + 74}" y2="${hdrY + 60}" stroke="#333" stroke-width="0.5" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 34}" x2="${hdrX + 255}" y2="${hdrY + 34}" stroke="#555" stroke-width="0.4" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 44}" x2="${hdrX + 255}" y2="${hdrY + 44}" stroke="#555" stroke-width="0.4" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 54}" x2="${hdrX + 255}" y2="${hdrY + 54}" stroke="#555" stroke-width="0.4" />
+          <line x1="${hdrX + 3}" y1="${hdrY + 60}" x2="${hdrX + 255}" y2="${hdrY + 60}" stroke="#333" stroke-width="0.5" />
+          <text x="${hdrX + 7}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">LOGO NAME</text>
+          <text x="${hdrX + 78}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8">${activeMode === 'napkin' ? 'MILKY LANE' : 'KOOKA PAPER'}</text>
+          <text x="${hdrX + 7}" y="${hdrY + 41}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">MEASUREMENT</text>
+          <text x="${hdrX + 78}" y="${hdrY + 41}" fill="#111" font-family="JetBrains Mono, monospace" font-size="4.5">${measText}</text>
+          <text x="${hdrX + 7}" y="${hdrY + 51}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">${row6Label}</text>
+          <text x="${hdrX + 78}" y="${hdrY + 51}" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="4.6">${row6Val}</text>
+          <text x="${hdrX + 7}" y="${hdrY + 67}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.4" font-weight="700">REMARK   FINISHING: GLUE [ ] STITCH [ ] NON [ ]</text>
+          ${extraNote ? `<text x="${hdrX + 252}" y="${hdrY + 67}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.1" font-style="italic" text-decoration="underline" text-anchor="end">${extraNote}</text>` : ''}
+
+          <rect x="${hdrX + 261}" y="${hdrY + 24}" width="62" height="23" fill="none" stroke="#333" stroke-width="0.55" />
+          <text x="${hdrX + 292}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.4" font-weight="700" text-anchor="middle">PRINTED COLOR</text>
+          <text x="${hdrX + 266}" y="${hdrY + 42}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.3" font-weight="700">PANTONE</text>
+          <rect x="${hdrX + 306}" y="${hdrY + 35}" width="11" height="9" fill="#fff" stroke="#111" stroke-width="0.55" />
+          <path d="M${hdrX + 308.5} ${hdrY + 39.5} L${hdrX + 310.5} ${hdrY + 41.8} L${hdrX + 314.8} ${hdrY + 37.2}" fill="none" stroke="#111" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
+
+          <rect x="${hdrX + 327}" y="${hdrY + 24}" width="194" height="23" fill="#fff" stroke="#333" stroke-width="0.55" />
+          ${swatchesHtml}
+          ${[1, 2, 3, 4].map((i) => `<line x1="${hdrX + 327 + i * 38.8}" y1="${hdrY + 24}" x2="${hdrX + 327 + i * 38.8}" y2="${hdrY + 47}" stroke="#71717a" stroke-width="0.4" />`).join('')}
+
+          <rect x="${hdrX + 261}" y="${hdrY + 50}" width="260" height="20" fill="#fff" stroke="#333" stroke-width="0.55" />
+          <rect x="${hdrX + 261}" y="${hdrY + 50}" width="260" height="6.5" fill="#ececf0" stroke="#333" stroke-width="0.45" />
+          <text x="${hdrX + 286}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">REV. NO.</text>
+          <text x="${hdrX + 340}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">DATE</text>
+          <text x="${hdrX + 440}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">REMARK</text>
+        `;
+      }
+
+      function renderMiniFooter(hdrX, pantoneBook, line3Text, isNapkinMode) {
+        const leg = isNapkinMode
+          ? `
+            <line x1="${hdrX}" y1="296" x2="${hdrX + 18}" y2="296" stroke="#dc2626" stroke-width="1.1" />
+            <text x="${hdrX + 23}" y="298" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Printing Area + Gap Measurement</text>
+            <line x1="${hdrX}" y1="305" x2="${hdrX + 18}" y2="305" stroke="#111" stroke-width="1.1" />
+            <text x="${hdrX + 23}" y="307" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Napkin Measurement</text>
+            <line x1="${hdrX}" y1="314" x2="${hdrX + 18}" y2="314" stroke="#9ca3af" stroke-width="1.1" />
+            <text x="${hdrX + 23}" y="316" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Embossed Area</text>
+          `
+          : `
+            <line x1="${hdrX}" y1="296" x2="${hdrX + 18}" y2="296" stroke="#111" stroke-width="1.1" />
+            <text x="${hdrX + 23}" y="298" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Cut Line (Spot Black — Overprint)</text>
+            <line x1="${hdrX}" y1="305" x2="${hdrX + 18}" y2="305" stroke="#00aeef" stroke-width="1.1" stroke-dasharray="3 2" />
+            <text x="${hdrX + 23}" y="307" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Crease / Fold Line (Spot Cyan Dashed)</text>
+            <line x1="${hdrX}" y1="314" x2="${hdrX + 18}" y2="314" stroke="#dc2626" stroke-width="1.1" />
+            <text x="${hdrX + 23}" y="316" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">${line3Text}</text>
+          `;
+        return `
+          ${leg}
+          <text x="${hdrX + 235}" y="289" fill="#111" font-family="DM Sans, sans-serif" font-size="5" font-weight="700" text-decoration="underline">FOR CUSTOMER USE ONLY</text>
+          <rect x="${hdrX + 230}" y="292" width="294" height="30" rx="5" fill="#fff" stroke="#111" stroke-width="0.9" />
+          <text x="${hdrX + 239}" y="300" fill="#111" font-family="DM Sans, sans-serif" font-size="4.5" font-weight="700" text-decoration="underline">IMPORTANT NOTES ABOUT DIGITAL PROOFS</text>
+          <text x="${hdrX + 239}" y="308" fill="#52525b" font-family="DM Sans, sans-serif" font-size="4">* Registration tolerance +/- 1mm · Refer to ${pantoneBook}</text>
+          <text x="${hdrX + 239}" y="315" fill="#52525b" font-family="DM Sans, sans-serif" font-size="4">* Signing confirms spelling, dimensions, layout &amp; colours.</text>
+          <text x="${hdrX + 412}" y="300" fill="#111" font-family="DM Sans, sans-serif" font-size="4.5" font-weight="700" text-decoration="underline">CUSTOMER APPROVAL</text>
+          <rect x="${hdrX + 412}" y="304" width="6.5" height="6.5" fill="#fff" stroke="#111" stroke-width="0.6" />
+          <text x="${hdrX + 422}" y="309" fill="#111" font-family="DM Sans, sans-serif" font-size="4.1" font-weight="700">PROCEED WITH ARTWORK</text>
+          <text x="${hdrX + 412}" y="318" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="4">DATE: ________   Sign/Chop: ________</text>
+        `;
+      }
 
       function draw(pulse = false) {
-        const L = Number(inL.value);
-        const W = Number(inW.value);
-        const H = Number(inH.value);
-        if (outL) outL.textContent = `${L} mm`;
-        if (outW) outW.textContent = `${W} mm`;
-        if (outH) outH.textContent = `${H} mm`;
-
-        const glueTab = 30;
-        const flap = Math.round(W * 0.5);
-        const flatW = glueTab + L + W + L + W;
-        const flatH = flap + H + flap;
-
-        if (docName) docName.textContent = `Task #1234 [CARTON] KOOKA_${L}x${W}x${H}_REV00.ai · CMYK`;
-        if (sheetOut) sheetOut.textContent = `FLAT SHEET: ${flatW} × ${flatH} mm · 9 LAYERS`;
-        if (rulerMax) rulerMax.textContent = `${flatW} mm`;
-
-        // White Kooka Proof Sheet Paper inside the dark Illustrator canvas
         const paperX = 22;
         const paperY = 8;
         const paperW = 556;
@@ -834,180 +934,381 @@
         const hdrW = paperW - padX * 2;
         const hdrY = paperY + 12;
 
-        // Dieline centered proportionally between Topper & Footer
-        const availW = 420;
-        const availH = 134;
-        const scale = Math.min(availW / flatW, availH / flatH);
-        const sG = glueTab * scale;
-        const sL = L * scale;
-        const sW = W * scale;
-        const sH = H * scale;
-        const sF = flap * scale;
-        const totalW = sG + sL + sW + sL + sW;
-        const totalH = sF + sH + sF;
+        if (activeMode === 'carton') {
+          const L = Number(inL.value);
+          const W = Number(inW.value);
+          const H = Number(inH.value);
+          if (outL) outL.textContent = `${L} mm`;
+          if (outW) outW.textContent = `${W} mm`;
+          if (outH) outH.textContent = `${H} mm`;
 
-        const ox = paperX + (paperW - totalW) / 2;
-        const oy = 114 + (availH - totalH) / 2;
+          const glueTab = 30;
+          const flap = Math.round(W * 0.5);
+          const flatW = glueTab + L + W + L + W;
+          const flatH = flap + H + flap;
 
-        const x0 = ox;
-        const x1 = x0 + sG;
-        const x2 = x1 + sL;
-        const x3 = x2 + sW;
-        const x4 = x3 + sL;
-        const x5 = x4 + sW;
+          if (scriptLabel) scriptLabel.textContent = '▸ Kooka_Dieline_Generator_v2.jsx';
+          if (docName) docName.textContent = `Task #1234 [CARTON] KOOKA_${L}x${W}x${H}_REV00.ai · CMYK`;
+          if (sheetOut) sheetOut.textContent = `FLAT SHEET: ${flatW} × ${flatH} mm · 9 LAYERS`;
+          updateRuler(flatW);
 
-        const y0 = oy;
-        const y1 = oy + sF;
-        const y2 = y1 + sH;
-        const y3 = y2 + sF;
+          const availW = 420;
+          const availH = 132;
+          const scale = Math.min(availW / flatW, availH / flatH);
+          const sG = glueTab * scale;
+          const sL = L * scale;
+          const sW = W * scale;
+          const sH = H * scale;
+          const sF = flap * scale;
+          const totalW = sG + sL + sW + sL + sW;
+          const totalH = sF + sH + sF;
 
-        const bevel = Math.min(7, sG * 0.35);
-        const hs = Math.max(1.1, Math.min(2.2, 1.5 * scale));
-        const boardFill = boardMode === 'kraft' ? '#dfc19c' : '#ffffff';
-        const safePx = Math.min(15 * scale, sW * 0.25, sH * 0.25);
+          const ox = paperX + (paperW - totalW) / 2;
+          const oy = 115 + (availH - totalH) / 2;
+          const x0 = ox, x1 = x0 + sG, x2 = x1 + sL, x3 = x2 + sW, x4 = x3 + sL, x5 = x4 + sW;
+          const y0 = oy, y1 = oy + sF, y2 = y1 + sH, y3 = y2 + sF;
 
-        // Single continuous Spot Black CUT contour with U-slots & beveled glue flap (zero double lines)
-        const cutContour = [
-          [x1, y0],
-          [x2 - hs, y0], [x2 - hs, y1], [x2 + hs, y1], [x2 + hs, y0],
-          [x3 - hs, y0], [x3 - hs, y1], [x3 + hs, y1], [x3 + hs, y0],
-          [x4 - hs, y0], [x4 - hs, y1], [x4 + hs, y1], [x4 + hs, y0],
-          [x5, y0], [x5, y3],
-          [x4 + hs, y3], [x4 + hs, y2], [x4 - hs, y2], [x4 - hs, y3],
-          [x3 + hs, y3], [x3 + hs, y2], [x3 - hs, y2], [x3 - hs, y3],
-          [x2 + hs, y3], [x2 + hs, y2], [x2 - hs, y2], [x2 - hs, y3],
-          [x1, y3], [x1, y2],
-          [x0, y2 - bevel], [x0, y1 + bevel], [x1, y1]
-        ].map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+          const bevel = Math.min(7, sG * 0.35);
+          const hs = Math.max(1.1, Math.min(2.2, 1.5 * scale));
+          const boardFill = boardMode === 'kraft' ? '#dfc19c' : '#ffffff';
+          const safePx = Math.min(15 * scale, sW * 0.25, sH * 0.25);
 
-        const safeBoxes = showSafe && safePx > 1.5 ? [
-          [x1, sL], [x2, sW], [x3, sL], [x4, sW]
-        ].map(([px, pw]) =>
-          `<rect class="safe-guide" x="${(px + safePx).toFixed(1)}" y="${(y1 + safePx).toFixed(1)}" width="${Math.max(2, pw - safePx * 2).toFixed(1)}" height="${Math.max(2, sH - safePx * 2).toFixed(1)}" />`
-        ).join('') : '';
+          const cutContour = [
+            [x1, y0],
+            [x2 - hs, y0], [x2 - hs, y1], [x2 + hs, y1], [x2 + hs, y0],
+            [x3 - hs, y0], [x3 - hs, y1], [x3 + hs, y1], [x3 + hs, y0],
+            [x4 - hs, y0], [x4 - hs, y1], [x4 + hs, y1], [x4 + hs, y0],
+            [x5, y0], [x5, y3],
+            [x4 + hs, y3], [x4 + hs, y2], [x4 - hs, y2], [x4 - hs, y3],
+            [x3 + hs, y3], [x3 + hs, y2], [x3 - hs, y2], [x3 - hs, y3],
+            [x2 + hs, y3], [x2 + hs, y2], [x2 - hs, y2], [x2 - hs, y3],
+            [x1, y3], [x1, y2],
+            [x0, y2 - bevel], [x0, y1 + bevel], [x1, y1]
+          ].map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
 
-        const panelTxt = (sH > 24) ? `
-          <text class="panel-guide-txt" x="${(x1 + sL / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">FRONT</text>
-          <text class="panel-guide-txt" x="${(x2 + sW / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">SIDE</text>
-          <text class="panel-guide-txt" x="${(x3 + sL / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">BACK</text>
-          <text class="panel-guide-txt" x="${(x4 + sW / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">SIDE</text>
-        ` : '';
+          const safeBoxes = showSafe && safePx > 1.5 ? [
+            [x1, sL], [x2, sW], [x3, sL], [x4, sW]
+          ].map(([px, pw]) =>
+            `<rect class="safe-guide" x="${(px + safePx).toFixed(1)}" y="${(y1 + safePx).toFixed(1)}" width="${Math.max(2, pw - safePx * 2).toFixed(1)}" height="${Math.max(2, sH - safePx * 2).toFixed(1)}" />`
+          ).join('') : '';
 
-        // Red CAD Witness Dimensions (Top panels, Right heights, Bottom & Left flat-sheet totals)
-        const dimTopY = y0 - 11;
-        const dimBotY = y3 + 12;
-        const dimLeftX = x0 - 13;
-        const dimRightX = x5 + 12;
-        const tick = (tx, ty) => `<line class="dim-line" x1="${(tx - 2).toFixed(1)}" y1="${(ty + 2).toFixed(1)}" x2="${(tx + 2).toFixed(1)}" y2="${(ty - 2).toFixed(1)}" />`;
+          const panelTxt = (sH > 24) ? `
+            <text class="panel-guide-txt" x="${(x1 + sL / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">FRONT</text>
+            <text class="panel-guide-txt" x="${(x2 + sW / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">SIDE</text>
+            <text class="panel-guide-txt" x="${(x3 + sL / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">BACK</text>
+            <text class="panel-guide-txt" x="${(x4 + sW / 2).toFixed(1)}" y="${(y1 + sH / 2 + 2).toFixed(1)}">SIDE</text>
+          ` : '';
 
-        svg.innerHTML = `
-          <!-- White Proof Sheet Artboard -->
-          <rect class="sheet-paper" x="${paperX}" y="${paperY}" width="${paperW}" height="${paperH}" rx="2" />
+          const dimTopY = y0 - 11;
+          const dimBotY = y3 + 12;
+          const dimLeftX = x0 - 13;
+          const dimRightX = x5 + 12;
+          const swatchesHtml = `
+            <rect x="${hdrX + 329.5}" y="${hdrY + 30.5}" width="34" height="14" fill="#6b564a" />
+            <text x="${hdrX + 330}" y="${hdrY + 29}" fill="#111" font-family="DM Sans, sans-serif" font-size="3.9" font-weight="700">1  476 U</text>
+          `;
 
-          <!-- Mini Kooka v2.5 Topper (Thick Master Frame + Inset Child Tables) -->
-          <text x="${hdrX}" y="${hdrY + 6}" fill="#22803e" font-family="DM Sans, sans-serif" font-size="6.8" font-weight="700">KOOKA PAPER MANUFACTURING SDN BHD</text>
-          <rect x="${hdrX}" y="${hdrY + 9}" width="92" height="10" fill="#e9f0e8" stroke="#18181b" stroke-width="0.6" />
-          <text x="${hdrX + 46}" y="${hdrY + 16}" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="5.3" font-weight="700" text-anchor="middle">ARTWORK SPECIFICATION</text>
-          <text x="${hdrX + hdrW - 76}" y="${hdrY + 16}" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="5.3" font-weight="700" text-anchor="end">PART NUMBER:</text>
-          <rect x="${hdrX + hdrW - 73}" y="${hdrY + 9}" width="73" height="10" fill="#fff" stroke="#18181b" stroke-width="0.8" />
-          <text x="${hdrX + hdrW - 36.5}" y="${hdrY + 16}" fill="#111" font-family="JetBrains Mono, monospace" font-size="5.3" font-weight="700" text-anchor="middle">KP-${L}</text>
+          svg.innerHTML = `
+            <rect class="sheet-paper" x="${paperX}" y="${paperY}" width="${paperW}" height="${paperH}" rx="2" />
+            ${renderMiniHeader(hdrX, hdrY, hdrW, `${L}MM(L) X ${W}MM(W) X ${H}MM(H)`, 'MATERIAL', boardMode === 'kraft' ? 'KRAFT CORRUGATED' : 'WHITE CORRUGATED', '*-10MM EXTRA LENGTH*', swatchesHtml)}
+            <polygon fill="${boardFill}" points="${cutContour}" />
+            <polygon class="cut-line" points="${cutContour}" />
+            <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x2 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
+            <line class="crease-line" x1="${(x2 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x3 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
+            <line class="crease-line" x1="${(x3 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x4 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
+            <line class="crease-line" x1="${(x4 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${y1.toFixed(1)}" />
+            <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x2 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
+            <line class="crease-line" x1="${(x2 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x3 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
+            <line class="crease-line" x1="${(x3 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x4 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
+            <line class="crease-line" x1="${(x4 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${y2.toFixed(1)}" />
+            <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y2.toFixed(1)}" />
+            <line class="crease-line" x1="${x2.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />
+            <line class="crease-line" x1="${x3.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x3.toFixed(1)}" y2="${y2.toFixed(1)}" />
+            <line class="crease-line" x1="${x4.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x4.toFixed(1)}" y2="${y2.toFixed(1)}" />
+            ${safeBoxes}
+            ${panelTxt}
 
-          <!-- Thick Parent Box -->
-          <rect x="${hdrX}" y="${hdrY + 21}" width="${hdrW}" height="52" fill="#fff" stroke="#111" stroke-width="1.35" />
-          <!-- Inset Left Spec Table -->
-          <rect x="${hdrX + 3}" y="${hdrY + 24}" width="252" height="46" fill="none" stroke="#333" stroke-width="0.55" />
-          <line x1="${hdrX + 74}" y1="${hdrY + 24}" x2="${hdrX + 74}" y2="${hdrY + 60}" stroke="#333" stroke-width="0.5" />
-          <line x1="${hdrX + 3}" y1="${hdrY + 34}" x2="${hdrX + 255}" y2="${hdrY + 34}" stroke="#555" stroke-width="0.4" />
-          <line x1="${hdrX + 3}" y1="${hdrY + 44}" x2="${hdrX + 255}" y2="${hdrY + 44}" stroke="#555" stroke-width="0.4" />
-          <line x1="${hdrX + 3}" y1="${hdrY + 54}" x2="${hdrX + 255}" y2="${hdrY + 54}" stroke="#555" stroke-width="0.4" />
-          <line x1="${hdrX + 3}" y1="${hdrY + 60}" x2="${hdrX + 255}" y2="${hdrY + 60}" stroke="#333" stroke-width="0.5" />
-          <text x="${hdrX + 7}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">LOGO NAME</text>
-          <text x="${hdrX + 78}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8">KOOKA PAPER</text>
-          <text x="${hdrX + 7}" y="${hdrY + 41}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">MEASUREMENT</text>
-          <text x="${hdrX + 78}" y="${hdrY + 41}" fill="#111" font-family="JetBrains Mono, monospace" font-size="4.7">${L}MM(L) X ${W}MM(W) X ${H}MM(H)</text>
-          <text x="${hdrX + 7}" y="${hdrY + 51}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.8" font-weight="700">MATERIAL / SPEC</text>
-          <text x="${hdrX + 78}" y="${hdrY + 51}" fill="#71717a" font-family="DM Sans, sans-serif" font-size="4.6">${boardMode === 'kraft' ? 'KRAFT CORRUGATED' : 'WHITE CORRUGATED'} · AUTO CAPS</text>
-          <text x="${hdrX + 7}" y="${hdrY + 67}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.4" font-weight="700">REMARK   FINISHING: GLUE [ ] STITCH [ ] NON [ ]</text>
-          <text x="${hdrX + 252}" y="${hdrY + 67}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.1" font-style="italic" text-decoration="underline" text-anchor="end">*-10MM EXTRA LENGTH*</text>
+            <!-- Black Panel & Flap Dimensions (v3.2 Hierarchy) -->
+            <line stroke="#18181b" stroke-width="0.65" x1="${x1.toFixed(1)}" y1="${dimTopY.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${dimTopY.toFixed(1)}" />
+            ${arrow(x1, dimTopY, -1, 0, '#18181b')}${arrow(x2, dimTopY, 1, 0, '#18181b')}
+            ${arrow(x2, dimTopY, -1, 0, '#18181b')}${arrow(x3, dimTopY, 1, 0, '#18181b')}
+            ${arrow(x3, dimTopY, -1, 0, '#18181b')}${arrow(x4, dimTopY, 1, 0, '#18181b')}
+            ${arrow(x4, dimTopY, -1, 0, '#18181b')}${arrow(x5, dimTopY, 1, 0, '#18181b')}
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="600" text-anchor="middle" x="${((x1 + x2) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${L} mm</text>
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="600" text-anchor="middle" x="${((x2 + x3) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${W} mm</text>
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="600" text-anchor="middle" x="${((x3 + x4) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${L} mm</text>
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="600" text-anchor="middle" x="${((x4 + x5) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${W} mm</text>
 
-          <!-- Inset Right Printed Color + Pantone Swatches + Blank Rev Table -->
-          <rect x="${hdrX + 261}" y="${hdrY + 24}" width="62" height="23" fill="none" stroke="#333" stroke-width="0.55" />
-          <text x="${hdrX + 292}" y="${hdrY + 31}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.4" font-weight="700" text-anchor="middle">PRINTED COLOR</text>
-          <text x="${hdrX + 266}" y="${hdrY + 42}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.3" font-weight="700">PANTONE</text>
-          <rect x="${hdrX + 306}" y="${hdrY + 35}" width="11" height="9" fill="#fff" stroke="#111" stroke-width="0.55" />
-          <path d="M${hdrX + 308.5} ${hdrY + 39.5} L${hdrX + 310.5} ${hdrY + 41.8} L${hdrX + 314.8} ${hdrY + 37.2}" fill="none" stroke="#111" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
+            <line stroke="#18181b" stroke-width="0.65" x1="${dimRightX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${dimRightX.toFixed(1)}" y2="${y3.toFixed(1)}" />
+            ${arrow(dimRightX, y0, 0, -1, '#18181b')}${arrow(dimRightX, y1, 0, 1, '#18181b')}
+            ${arrow(dimRightX, y1, 0, -1, '#18181b')}${arrow(dimRightX, y2, 0, 1, '#18181b')}
+            ${arrow(dimRightX, y2, 0, -1, '#18181b')}${arrow(dimRightX, y3, 0, 1, '#18181b')}
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" x="${(dimRightX + 5).toFixed(1)}" y="${((y0 + y1) / 2 + 2).toFixed(1)}">${flap}</text>
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" x="${(dimRightX + 5).toFixed(1)}" y="${((y1 + y2) / 2 + 2).toFixed(1)}">${H}</text>
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="600" x="${(dimRightX + 5).toFixed(1)}" y="${((y2 + y3) / 2 + 2).toFixed(1)}">${flap}</text>
 
-          <!-- Dual-Zone Pantone Swatch Grid (10 slots with Pantone 476 U filled in slot 1) -->
-          <rect x="${hdrX + 327}" y="${hdrY + 24}" width="194" height="23" fill="#fff" stroke="#333" stroke-width="0.55" />
-          <rect x="${hdrX + 329.5}" y="${hdrY + 30.5}" width="34" height="14" fill="#6b564a" />
-          <text x="${hdrX + 330}" y="${hdrY + 29}" fill="#111" font-family="DM Sans, sans-serif" font-size="3.9" font-weight="700">1  476 U</text>
-          ${[1, 2, 3, 4].map((i) => `<line x1="${hdrX + 327 + i * 38.8}" y1="${hdrY + 24}" x2="${hdrX + 327 + i * 38.8}" y2="${hdrY + 47}" stroke="#71717a" stroke-width="0.4" />`).join('')}
+            <!-- Red Overall Flat-Sheet Totals -->
+            <line class="dim-line" x1="${x0.toFixed(1)}" y1="${dimBotY.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${dimBotY.toFixed(1)}" />
+            ${arrow(x0, dimBotY, -1, 0, '#dc2626')}${arrow(x5, dimBotY, 1, 0, '#dc2626')}
+            <text class="dim-text" x="${((x0 + x5) / 2).toFixed(1)}" y="${(dimBotY + 8.5).toFixed(1)}">${flatW} mm</text>
 
-          <!-- Blank Revision Table -->
-          <rect x="${hdrX + 261}" y="${hdrY + 50}" width="260" height="20" fill="#fff" stroke="#333" stroke-width="0.55" />
-          <rect x="${hdrX + 261}" y="${hdrY + 50}" width="260" height="6.5" fill="#ececf0" stroke="#333" stroke-width="0.45" />
-          <text x="${hdrX + 286}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">REV. NO.</text>
-          <text x="${hdrX + 340}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">DATE</text>
-          <text x="${hdrX + 440}" y="${hdrY + 55}" fill="#111" font-family="DM Sans, sans-serif" font-size="4.2" font-weight="700" text-anchor="middle">REMARK</text>
+            <line class="dim-line" x1="${dimLeftX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${dimLeftX.toFixed(1)}" y2="${y3.toFixed(1)}" />
+            ${arrow(dimLeftX, y0, 0, -1, '#dc2626')}${arrow(dimLeftX, y3, 0, 1, '#dc2626')}
+            <text class="dim-text" x="${(dimLeftX - 16).toFixed(1)}" y="${((y0 + y3) / 2 + 2.5).toFixed(1)}">${flatH}</text>
 
-          <!-- Non-Printing Board Fill (White or Kraft) -->
-          <polygon fill="${boardFill}" points="${cutContour}" />
+            ${renderMiniFooter(hdrX, 'Pantone Solid Uncoated', 'Carton & Flat Sheet Measurement', false)}
+          `;
+        } else if (activeMode === 'polybag') {
+          const pW = Number(inPbW ? inPbW.value : 205);
+          const pL = Number(inPbL ? inPbL.value : 330);
+          const pSG = Math.min(Number(inPbSG ? inPbSG.value : 49), Math.floor((pW - 30) / 2));
+          if (outPbW) outPbW.textContent = `${pW} mm`;
+          if (outPbL) outPbL.textContent = `${pL} mm`;
+          if (outPbSG) outPbSG.textContent = `${pSG} mm`;
 
-          <!-- Spot Black Single Contour CUT + Spot Cyan Dashed CREASE + 15mm Safe Margin Guides -->
-          <polygon class="cut-line" points="${cutContour}" />
-          <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x2 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
-          <line class="crease-line" x1="${(x2 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x3 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
-          <line class="crease-line" x1="${(x3 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x4 - hs).toFixed(1)}" y2="${y1.toFixed(1)}" />
-          <line class="crease-line" x1="${(x4 + hs).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${y1.toFixed(1)}" />
-          <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x2 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
-          <line class="crease-line" x1="${(x2 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x3 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
-          <line class="crease-line" x1="${(x3 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(x4 - hs).toFixed(1)}" y2="${y2.toFixed(1)}" />
-          <line class="crease-line" x1="${(x4 + hs).toFixed(1)}" y1="${y2.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${y2.toFixed(1)}" />
-          <line class="crease-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y2.toFixed(1)}" />
-          <line class="crease-line" x1="${x2.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />
-          <line class="crease-line" x1="${x3.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x3.toFixed(1)}" y2="${y2.toFixed(1)}" />
-          <line class="crease-line" x1="${x4.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x4.toFixed(1)}" y2="${y2.toFixed(1)}" />
-          ${safeBoxes}
-          ${panelTxt}
+          const sideW = pSG * 2;
+          const mainW = pW - sideW;
+          const openW = pW * 2;
+          const seal = 10;
 
-          <!-- Red CAD Technical Dimensions (All Panel & Flat Sheet Measurements) -->
-          <line class="dim-line" x1="${x1.toFixed(1)}" y1="${dimTopY.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${dimTopY.toFixed(1)}" />
-          ${tick(x1, dimTopY)}${tick(x2, dimTopY)}${tick(x3, dimTopY)}${tick(x4, dimTopY)}${tick(x5, dimTopY)}
-          <text class="dim-text" x="${((x1 + x2) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${L} mm</text>
-          <text class="dim-text" x="${((x2 + x3) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${W} mm</text>
-          <text class="dim-text" x="${((x3 + x4) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${L} mm</text>
-          <text class="dim-text" x="${((x4 + x5) / 2).toFixed(1)}" y="${(dimTopY - 3).toFixed(1)}">${W} mm</text>
+          // Compute flexible N-zone vertical splits (same 3D fold physics as v3.2!)
+          let splits = [];
+          const usable = pL - seal;
+          if (pbAutoFold && pSG > 0 && pbBodyVal > 0 && (usable - pbBodyVal - sideW) > 5) {
+            const tail = usable - pbBodyVal - sideW;
+            splits = pbSealPos === 'top'
+              ? [seal, pSG, pbBodyVal, pSG, tail]
+              : [tail, pSG, pbBodyVal, pSG, seal];
+          } else {
+            splits = pbSealPos === 'top' ? [seal, usable] : [usable, seal];
+          }
 
-          <line class="dim-line" x1="${x0.toFixed(1)}" y1="${dimBotY.toFixed(1)}" x2="${x5.toFixed(1)}" y2="${dimBotY.toFixed(1)}" />
-          ${tick(x0, dimBotY)}${tick(x5, dimBotY)}
-          <text class="dim-text" x="${((x0 + x5) / 2).toFixed(1)}" y="${(dimBotY + 8.5).toFixed(1)}">${flatW} mm</text>
+          if (scriptLabel) scriptLabel.textContent = '▸ Kooka_Dieline_Generator_v2.jsx';
+          if (docName) docName.textContent = `Task #8801 [POLYBAG] KOOKA_${pW}x${pL}x${pSG}_REV00.ai · CMYK`;
+          if (sheetOut) sheetOut.textContent = `OPEN FILM: ${openW} × ${pL} mm · ${splits.length} ZONES · 10 LAYERS`;
+          updateRuler(openW);
 
-          <line class="dim-line" x1="${dimLeftX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${dimLeftX.toFixed(1)}" y2="${y3.toFixed(1)}" />
-          ${tick(dimLeftX, y0)}${tick(dimLeftX, y3)}
-          <text class="dim-text" x="${(dimLeftX - 16).toFixed(1)}" y="${((y0 + y3) / 2 + 2.5).toFixed(1)}">${flatH}</text>
+          const availW = 390;
+          const availH = 128;
+          const scale = Math.min(availW / openW, availH / pL);
+          const drawW = openW * scale;
+          const drawH = pL * scale;
+          const ox = paperX + (paperW - drawW) / 2;
+          const oy = 126 + (availH - drawH) / 2;
 
-          <line class="dim-line" x1="${dimRightX.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${dimRightX.toFixed(1)}" y2="${y3.toFixed(1)}" />
-          ${tick(dimRightX, y0)}${tick(dimRightX, y1)}${tick(dimRightX, y2)}${tick(dimRightX, y3)}
-          <text class="dim-text" x="${(dimRightX + 16).toFixed(1)}" y="${((y1 + y2) / 2 + 2.5).toFixed(1)}">${H}</text>
+          const cols = sideW > 0
+            ? [
+                { w: mainW, label: 'FRONT' },
+                { w: sideW, label: 'SIDE' },
+                { w: mainW, label: 'BACK' },
+                { w: sideW, label: 'SIDE' }
+              ]
+            : [
+                { w: pW, label: 'FRONT' },
+                { w: pW, label: 'BACK' }
+              ];
 
-          <!-- Mini Kooka Footer: 3-Line Legend + Rounded Customer Approval Card -->
-          <line x1="${hdrX}" y1="296" x2="${hdrX + 18}" y2="296" stroke="#111" stroke-width="1.1" />
-          <text x="${hdrX + 23}" y="298" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Cut Line (Spot Black — Overprint)</text>
-          <line x1="${hdrX}" y1="305" x2="${hdrX + 18}" y2="305" stroke="#00aeef" stroke-width="1.1" stroke-dasharray="3 2" />
-          <text x="${hdrX + 23}" y="307" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Crease / Fold Line (Spot Cyan Dashed)</text>
-          <line x1="${hdrX}" y1="314" x2="${hdrX + 18}" y2="314" stroke="#dc2626" stroke-width="1.1" />
-          <text x="${hdrX + 23}" y="316" fill="#111" font-family="DM Sans, sans-serif" font-size="4.9" font-weight="700">Carton &amp; Flat Sheet Measurement</text>
+          let cx = ox;
+          let colCreases = '';
+          let colDims = '';
+          let colLabels = '';
+          let ventX = ox + drawW * 0.62;
+          cols.forEach((col, i) => {
+            const cw = col.w * scale;
+            if (i > 0) {
+              colCreases += `<line class="crease-line" x1="${cx.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(oy + drawH).toFixed(1)}" />`;
+            }
+            if ((sideW > 0 && i === 2) || (sideW === 0 && i === 1)) {
+              ventX = cx + cw / 2;
+            }
+            colDims += `
+              <line stroke="#18181b" stroke-width="0.65" x1="${cx.toFixed(1)}" y1="${(oy - 8).toFixed(1)}" x2="${(cx + cw).toFixed(1)}" y2="${(oy - 8).toFixed(1)}" />
+              ${arrow(cx, oy - 8, -1, 0, '#18181b')}${arrow(cx + cw, oy - 8, 1, 0, '#18181b')}
+              <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6" font-weight="600" text-anchor="middle" x="${(cx + cw / 2).toFixed(1)}" y="${(oy - 10.5).toFixed(1)}">${col.w}</text>
+            `;
+            colLabels += `<text class="panel-guide-txt" x="${(cx + cw / 2).toFixed(1)}" y="${(oy + drawH / 2 + 2).toFixed(1)}">${col.label}</text>`;
+            cx += cw;
+          });
 
-          <text x="${hdrX + 235}" y="289" fill="#111" font-family="DM Sans, sans-serif" font-size="5" font-weight="700" text-decoration="underline">FOR CUSTOMER USE ONLY</text>
-          <rect x="${hdrX + 230}" y="292" width="294" height="30" rx="5" fill="#fff" stroke="#111" stroke-width="0.9" />
-          <text x="${hdrX + 239}" y="300" fill="#111" font-family="DM Sans, sans-serif" font-size="4.5" font-weight="700" text-decoration="underline">IMPORTANT NOTES ABOUT DIGITAL PROOFS</text>
-          <text x="${hdrX + 239}" y="308" fill="#52525b" font-family="DM Sans, sans-serif" font-size="4">* Registration tolerance +/- 1mm · Refer to Pantone Solid Uncoated</text>
-          <text x="${hdrX + 239}" y="315" fill="#52525b" font-family="DM Sans, sans-serif" font-size="4">* Signing confirms spelling, dimensions, layout &amp; colours.</text>
-          <text x="${hdrX + 412}" y="300" fill="#111" font-family="DM Sans, sans-serif" font-size="4.5" font-weight="700" text-decoration="underline">CUSTOMER APPROVAL</text>
-          <rect x="${hdrX + 412}" y="304" width="6.5" height="6.5" fill="#fff" stroke="#111" stroke-width="0.6" />
-          <text x="${hdrX + 422}" y="309" fill="#111" font-family="DM Sans, sans-serif" font-size="4.1" font-weight="700">PROCEED WITH ARTWORK</text>
-          <text x="${hdrX + 412}" y="318" fill="#3f3f46" font-family="DM Sans, sans-serif" font-size="4">DATE: ________   Sign/Chop: ________</text>
-        `;
+          const edgeInset = 5 * scale;
+          const sealH = seal * scale;
+          const sealY = pbSealPos === 'top' ? oy : (oy + drawH - sealH);
+          const ventY = pbSealPos === 'bottom' ? (oy + drawH - sealH / 2) : (oy + drawH - 4.5);
+
+          let cy = oy;
+          let splitLines = '';
+          let splitDims = '';
+          splits.forEach((zMM, idx) => {
+            const zh = zMM * scale;
+            const yNext = idx === splits.length - 1 ? (oy + drawH) : (cy + zh);
+            if (idx < splits.length - 1) {
+              splitLines += `<line class="crease-line" x1="${(ox + edgeInset).toFixed(1)}" y1="${yNext.toFixed(1)}" x2="${(ox + drawW - edgeInset).toFixed(1)}" y2="${yNext.toFixed(1)}" />`;
+            }
+            const rx = ox + drawW + 10;
+            splitDims += `
+              <line stroke="#18181b" stroke-width="0.6" x1="${rx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${yNext.toFixed(1)}" />
+              <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="5.6" font-weight="600" x="${(rx + 4).toFixed(1)}" y="${((cy + yNext) / 2 + 2).toFixed(1)}">${zMM}</text>
+            `;
+            cy = yNext;
+          });
+
+          const pbSpec = `${pW}MM(W) X ${pL}MM(L)${pSG > 0 ? ` X ${pSG}MM(SG)` : ''} X 40MICRON`;
+          svg.innerHTML = `
+            <defs>
+              <pattern id="sim-hatch-${pW}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="5" stroke="#dc2626" stroke-width="0.65" stroke-opacity="0.55" />
+              </pattern>
+            </defs>
+            <rect class="sheet-paper" x="${paperX}" y="${paperY}" width="${paperW}" height="${paperH}" rx="2" />
+            ${renderMiniHeader(hdrX, hdrY, hdrW, pbSpec, 'MATERIAL', 'CLEAR LDPE · WHITE_INK LAYER', '', '')}
+
+            <!-- LDPE Film + 45-Deg No-Print Heat-Seal Hatching -->
+            <rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH.toFixed(1)}" fill="#e4e4e8" />
+            <rect x="${ox.toFixed(1)}" y="${sealY.toFixed(1)}" width="${drawW.toFixed(1)}" height="${sealH.toFixed(1)}" fill="url(#sim-hatch-${pW})" />
+            <rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${edgeInset.toFixed(1)}" height="${drawH.toFixed(1)}" fill="url(#sim-hatch-${pW})" />
+            <rect x="${(ox + drawW - edgeInset).toFixed(1)}" y="${oy.toFixed(1)}" width="${edgeInset.toFixed(1)}" height="${drawH.toFixed(1)}" fill="url(#sim-hatch-${pW})" />
+
+            <rect class="cut-line" fill="none" x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${drawW.toFixed(1)}" height="${drawH.toFixed(1)}" />
+            ${colCreases}
+            ${splitLines}
+            <rect class="safe-guide" x="${(ox + edgeInset).toFixed(1)}" y="${(pbSealPos === 'top' ? oy + sealH : oy).toFixed(1)}" width="${(drawW - edgeInset * 2).toFixed(1)}" height="${(drawH - sealH).toFixed(1)}" />
+            ${colLabels}
+
+            <!-- Compulsory 5mm Ventilation Hole + Red Crosshair -->
+            <circle cx="${ventX.toFixed(1)}" cy="${ventY.toFixed(1)}" r="2.3" fill="none" stroke="#111" stroke-width="0.7" />
+            <line stroke="#dc2626" stroke-width="0.55" x1="${(ventX - 4).toFixed(1)}" y1="${ventY.toFixed(1)}" x2="${(ventX + 4).toFixed(1)}" y2="${ventY.toFixed(1)}" />
+            <line stroke="#dc2626" stroke-width="0.55" x1="${ventX.toFixed(1)}" y1="${(ventY - 4).toFixed(1)}" x2="${ventX.toFixed(1)}" y2="${(ventY + 4).toFixed(1)}" />
+            <text class="dim-text" x="${ventX.toFixed(1)}" y="${(oy + drawH + 11).toFixed(1)}">5mm Ventilation Hole</text>
+
+            <!-- Black Panel & Split Dims + Red Overall W/2, Total W & Length -->
+            ${colDims}
+            ${splitDims}
+            <line class="dim-line" x1="${ox.toFixed(1)}" y1="${(oy - 18).toFixed(1)}" x2="${(ox + drawW / 2).toFixed(1)}" y2="${(oy - 18).toFixed(1)}" />
+            ${arrow(ox, oy - 18, -1, 0, '#dc2626')}${arrow(ox + drawW / 2, oy - 18, 1, 0, '#dc2626')}
+            <text class="dim-text" x="${(ox + drawW / 4).toFixed(1)}" y="${(oy - 20.5).toFixed(1)}">${pW} mm</text>
+
+            <line class="dim-line" x1="${ox.toFixed(1)}" y1="${(oy - 27).toFixed(1)}" x2="${(ox + drawW).toFixed(1)}" y2="${(oy - 27).toFixed(1)}" />
+            ${arrow(ox, oy - 27, -1, 0, '#dc2626')}${arrow(ox + drawW, oy - 27, 1, 0, '#dc2626')}
+            <text class="dim-text" x="${(ox + drawW / 2).toFixed(1)}" y="${(oy - 29.5).toFixed(1)}">${openW} mm</text>
+
+            <line class="dim-line" x1="${(ox - 12).toFixed(1)}" y1="${oy.toFixed(1)}" x2="${(ox - 12).toFixed(1)}" y2="${(oy + drawH).toFixed(1)}" />
+            ${arrow(ox - 12, oy, 0, -1, '#dc2626')}${arrow(ox - 12, oy + drawH, 0, 1, '#dc2626')}
+            <text class="dim-text" x="${(ox - 27).toFixed(1)}" y="${(oy + drawH / 2 + 2).toFixed(1)}">${pL}</text>
+
+            ${renderMiniFooter(hdrX, 'Pantone Solid Coated', 'Polybag & Seal Safe-Zone Measurement', false)}
+          `;
+        } else {
+          // LOGO NAPKIN + 1-CLICK PLATE SEPARATOR
+          const presets = {
+            '24': { spec: '24 CM', w: 120, h: 120, logoW: 100.1, logoH: 90.4 },
+            '30': { spec: '30CM', w: 150, h: 150, logoW: 112.0, logoH: 96.0 },
+            '40': { spec: '40 CM', w: 100, h: 200, logoW: 78.0, logoH: 92.0 }
+          };
+          const np = presets[nkSize] || presets['24'];
+          const gapX = ((np.w - np.logoW) / 2).toFixed(1);
+          const gapY = ((np.h - np.logoH) / 2).toFixed(1);
+
+          if (scriptLabel) {
+            scriptLabel.textContent = nkSeparated
+              ? '▸ Kooka_Measure_Napkin_Logo.jsx'
+              : '▸ Kooka_Dieline_Generator_v2.jsx';
+          }
+          if (docName) docName.textContent = `Task #7701 [LOGO NAPKIN] MILKY_LANE_${np.spec}_REV00.ai · CMYK`;
+          if (sheetOut) {
+            sheetOut.textContent = nkSeparated
+              ? `NAPKIN ${np.w}×${np.h} mm · 2 PLATES SEPARATED · SWATCHES 1–2 SYNCED`
+              : `NAPKIN ${np.w}×${np.h} mm · READY FOR 1-CLICK MEASURE & SPLIT`;
+          }
+          updateRuler(310);
+
+          const nkScale = Math.min(118 / np.w, 118 / np.h);
+          const nkW = np.w * nkScale;
+          const nkH = np.h * nkScale;
+          const nkX = nkSeparated ? 128 : (paperX + (paperW - nkW) / 2);
+          const nkY = 122 + (122 - nkH) / 2;
+          const safeIn = 10 * nkScale;
+
+          const embossLabel = nkEmboss === 'border' ? 'BORDER EMBOSS' : (nkEmboss === 'full' ? 'FULL EMBOSS' : 'PLAIN');
+          let embossSvg = '';
+          if (nkEmboss === 'border') {
+            embossSvg = `<rect x="${(nkX + 4).toFixed(1)}" y="${(nkY + 4).toFixed(1)}" width="${(nkW - 8).toFixed(1)}" height="${(nkH - 8).toFixed(1)}" fill="none" stroke="#d4d4d8" stroke-width="3.2" stroke-dasharray="1.3 2.1" />`;
+          } else if (nkEmboss === 'full') {
+            embossSvg = `
+              <defs><pattern id="nk-quilt" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 0 L8 8 M8 0 L0 8" stroke="#e4e4e7" stroke-width="0.55" />
+              </pattern></defs>
+              <rect x="${(nkX + 2).toFixed(1)}" y="${(nkY + 2).toFixed(1)}" width="${(nkW - 4).toFixed(1)}" height="${(nkH - 4).toFixed(1)}" fill="url(#nk-quilt)" />
+            `;
+          }
+
+          const swatchesHtml = nkSeparated
+            ? `
+              <rect x="${hdrX + 329.5}" y="${hdrY + 30.5}" width="34" height="14" fill="#7dd3fc" />
+              <text x="${hdrX + 330}" y="${hdrY + 29}" fill="#111" font-family="DM Sans, sans-serif" font-size="3.9" font-weight="700">1  CYAN</text>
+              <rect x="${hdrX + 368.3}" y="${hdrY + 30.5}" width="34" height="14" fill="#f9a8d4" />
+              <text x="${hdrX + 369}" y="${hdrY + 29}" fill="#111" font-family="DM Sans, sans-serif" font-size="3.9" font-weight="700">2  PINK</text>
+            `
+            : '';
+
+          const plateZone = nkSeparated
+            ? `
+              <text x="415" y="132" fill="#111" font-family="DM Sans, sans-serif" font-size="6.4" font-weight="700" text-anchor="middle">ACTUAL LOGO SIZE : ${np.logoW}MM (W) X ${np.logoH}MM (H)</text>
+              <rect x="302" y="142" width="106" height="92" rx="4" fill="#fafafa" stroke="#e4e4e7" stroke-width="0.7" />
+              <text x="355" y="185" fill="#7dd3fc" font-family="Instrument Serif, serif" font-style="italic" font-size="25" font-weight="700" text-anchor="middle">Milky</text>
+              <rect x="331" y="216" width="8" height="8" fill="#7dd3fc" />
+              <text x="343" y="222.5" fill="#111" font-family="DM Sans, sans-serif" font-size="5.6" font-weight="700">PANTONE 1</text>
+
+              <rect x="422" y="142" width="106" height="92" rx="4" fill="#fafafa" stroke="#e4e4e7" stroke-width="0.7" />
+              <text x="475" y="187" fill="#f9a8d4" font-family="Instrument Serif, serif" font-style="italic" font-size="25" font-weight="700" text-anchor="middle">Lane</text>
+              <rect x="451" y="216" width="8" height="8" fill="#f9a8d4" />
+              <text x="463" y="222.5" fill="#111" font-family="DM Sans, sans-serif" font-size="5.6" font-weight="700">PANTONE 2</text>
+              <text x="415" y="249" fill="#16a34a" font-family="JetBrains Mono, monospace" font-size="5.6" font-weight="700" text-anchor="middle">✓ 2 FLEXO COLOUR PLATES AUTO-SEPARATED</text>
+            `
+            : `
+              <rect x="${(nkX - 18).toFixed(1)}" y="252" width="${(nkW + 36).toFixed(1)}" height="24" fill="none" stroke="#d4d4d8" stroke-width="0.8" stroke-dasharray="3 2" />
+              <text x="${(nkX + nkW / 2).toFixed(1)}" y="266" fill="#a1a1aa" font-family="DM Sans, sans-serif" font-size="5.4" text-anchor="middle">PLACE 1:1 LOGO &amp; RUN SCRIPT 02</text>
+            `;
+
+          const gapDims = nkSeparated
+            ? `
+              <line stroke="#dc2626" stroke-width="0.8" x1="${(nkX + safeIn).toFixed(1)}" y1="${(nkY + nkH + 10).toFixed(1)}" x2="${(nkX + nkW - safeIn).toFixed(1)}" y2="${(nkY + nkH + 10).toFixed(1)}" />
+              <text class="dim-text" x="${(nkX + nkW / 2).toFixed(1)}" y="${(nkY + nkH + 18).toFixed(1)}">${np.logoW} mm</text>
+              <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="5.3" font-weight="600" text-anchor="middle" x="${(nkX + safeIn / 2).toFixed(1)}" y="${(nkY + nkH + 18).toFixed(1)}">${gapX}</text>
+              <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="5.3" font-weight="600" text-anchor="middle" x="${(nkX + nkW - safeIn / 2).toFixed(1)}" y="${(nkY + nkH + 18).toFixed(1)}">${gapX}</text>
+              <line stroke="#dc2626" stroke-width="0.8" x1="${(nkX + nkW + 9).toFixed(1)}" y1="${(nkY + safeIn).toFixed(1)}" x2="${(nkX + nkW + 9).toFixed(1)}" y2="${(nkY + nkH - safeIn).toFixed(1)}" />
+              <text class="dim-text" x="${(nkX + nkW + 27).toFixed(1)}" y="${(nkY + nkH / 2 + 2).toFixed(1)}">${np.logoH}</text>
+              <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="5.3" font-weight="600" x="${(nkX + nkW + 14).toFixed(1)}" y="${(nkY + safeIn / 2 + 2).toFixed(1)}">${gapY}</text>
+            `
+            : '';
+
+          svg.innerHTML = `
+            <rect class="sheet-paper" x="${paperX}" y="${paperY}" width="${paperW}" height="${paperH}" rx="2" />
+            ${renderMiniHeader(hdrX, hdrY, hdrW, np.spec, 'EMBOSS', embossLabel, '', swatchesHtml)}
+
+            <!-- 2-Ply Shadow + Front Napkin + Emboss + Safe Guide -->
+            <rect x="${(nkX + 2.4).toFixed(1)}" y="${(nkY + 2.4).toFixed(1)}" width="${nkW.toFixed(1)}" height="${nkH.toFixed(1)}" fill="#f4f4f6" stroke="#d4d4d8" stroke-width="0.6" />
+            <rect x="${nkX.toFixed(1)}" y="${nkY.toFixed(1)}" width="${nkW.toFixed(1)}" height="${nkH.toFixed(1)}" fill="#ffffff" stroke="#111" stroke-width="1.1" />
+            ${embossSvg}
+            <rect class="safe-guide" x="${(nkX + safeIn).toFixed(1)}" y="${(nkY + safeIn).toFixed(1)}" width="${(nkW - safeIn * 2).toFixed(1)}" height="${(nkH - safeIn * 2).toFixed(1)}" />
+
+            <!-- Client 2-Colour Logo on Artwork Layer -->
+            <text x="${(nkX + nkW / 2).toFixed(1)}" y="${(nkY + nkH * 0.48).toFixed(1)}" fill="#7dd3fc" font-family="Instrument Serif, serif" font-style="italic" font-size="${(nkW * 0.25).toFixed(1)}" font-weight="700" text-anchor="middle">Milky</text>
+            <text x="${(nkX + nkW / 2).toFixed(1)}" y="${(nkY + nkH * 0.72).toFixed(1)}" fill="#f9a8d4" font-family="Instrument Serif, serif" font-style="italic" font-size="${(nkW * 0.25).toFixed(1)}" font-weight="700" text-anchor="middle">Lane</text>
+
+            <!-- Black Overall Napkin Dims -->
+            <line stroke="#18181b" stroke-width="0.7" x1="${nkX.toFixed(1)}" y1="${(nkY - 9).toFixed(1)}" x2="${(nkX + nkW).toFixed(1)}" y2="${(nkY - 9).toFixed(1)}" />
+            ${arrow(nkX, nkY - 9, -1, 0, '#18181b')}${arrow(nkX + nkW, nkY - 9, 1, 0, '#18181b')}
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="700" text-anchor="middle" x="${(nkX + nkW / 2).toFixed(1)}" y="${(nkY - 12).toFixed(1)}">${np.w} mm</text>
+
+            <line stroke="#18181b" stroke-width="0.7" x1="${(nkX - 10).toFixed(1)}" y1="${nkY.toFixed(1)}" x2="${(nkX - 10).toFixed(1)}" y2="${(nkY + nkH).toFixed(1)}" />
+            ${arrow(nkX - 10, nkY, 0, -1, '#18181b')}${arrow(nkX - 10, nkY + nkH, 0, 1, '#18181b')}
+            <text fill="#18181b" font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="700" text-anchor="end" x="${(nkX - 14).toFixed(1)}" y="${(nkY + nkH / 2 + 2).toFixed(1)}">${np.h} mm</text>
+
+            ${gapDims}
+            ${plateZone}
+            ${renderMiniFooter(hdrX, 'Pantone Solid Uncoated', '', true)}
+          `;
+        }
 
         if (pulse && !prefersReducedMotion() && typeof svg.animate === 'function') {
           svg.animate(
@@ -1017,30 +1318,37 @@
         }
       }
 
-      [inL, inW, inH].forEach((inp) => inp.addEventListener('input', () => draw(false)));
-      root.querySelectorAll('[data-preset]').forEach((btn) => {
+      // Mode tab switcher (Carton | Polybag | Napkin)
+      root.querySelectorAll('[data-sim-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const [l, w, h] = btn.dataset.preset.split(',');
-          inL.value = l;
-          inW.value = w;
-          inH.value = h;
-          root.querySelectorAll('[data-preset]').forEach((b) =>
-            b.classList.toggle('active', b === btn)
+          activeMode = btn.dataset.simMode;
+          root.querySelectorAll('[data-sim-mode]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn))
           );
+          root.querySelectorAll('[data-sim-controls]').forEach((pane) => {
+            pane.hidden = pane.dataset.simControls !== activeMode;
+          });
           draw(true);
         });
       });
 
+      // Carton listeners
+      [inL, inW, inH].forEach((inp) => inp.addEventListener('input', () => draw(false)));
+      root.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [l, w, h] = btn.dataset.preset.split(',');
+          inL.value = l; inW.value = w; inH.value = h;
+          root.querySelectorAll('[data-preset]').forEach((b) => b.classList.toggle('active', b === btn));
+          draw(true);
+        });
+      });
       root.querySelectorAll('[data-board]').forEach((btn) => {
         btn.addEventListener('click', () => {
           boardMode = btn.dataset.board;
-          root.querySelectorAll('[data-board]').forEach((b) =>
-            b.setAttribute('aria-pressed', String(b === btn))
-          );
+          root.querySelectorAll('[data-board]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
           draw(false);
         });
       });
-
       const safeBtn = root.querySelector('[data-toggle-safe]');
       if (safeBtn) {
         safeBtn.addEventListener('click', () => {
@@ -1051,8 +1359,100 @@
         });
       }
 
+      // Polybag listeners
+      [inPbW, inPbL, inPbSG].forEach((inp) => inp && inp.addEventListener('input', () => draw(false)));
+      root.querySelectorAll('[data-pb-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [w, l, sg, body] = btn.dataset.pbPreset.split(',');
+          if (inPbW) inPbW.value = w;
+          if (inPbL) inPbL.value = l;
+          if (inPbSG) inPbSG.value = sg;
+          pbBodyVal = Number(body) || 0;
+          pbAutoFold = pbBodyVal > 0;
+          const afBtn = root.querySelector('[data-pb-autofold]');
+          if (afBtn) {
+            afBtn.setAttribute('aria-pressed', String(pbAutoFold));
+            afBtn.textContent = pbAutoFold ? 'Auto-Fold: ON' : 'Auto-Fold: OFF';
+          }
+          root.querySelectorAll('[data-pb-preset]').forEach((b) => b.classList.toggle('active', b === btn));
+          draw(true);
+        });
+      });
+      root.querySelectorAll('[data-pb-seal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pbSealPos = btn.dataset.pbSeal;
+          root.querySelectorAll('[data-pb-seal]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          draw(false);
+        });
+      });
+      const afBtn = root.querySelector('[data-pb-autofold]');
+      if (afBtn) {
+        afBtn.addEventListener('click', () => {
+          pbAutoFold = !pbAutoFold;
+          if (pbAutoFold && pbBodyVal === 0) pbBodyVal = 190;
+          afBtn.setAttribute('aria-pressed', String(pbAutoFold));
+          afBtn.textContent = pbAutoFold ? 'Auto-Fold: ON' : 'Auto-Fold: OFF';
+          draw(true);
+        });
+      }
+
+      // Napkin listeners
+      root.querySelectorAll('[data-nk-size]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          nkSize = btn.dataset.nkSize;
+          root.querySelectorAll('[data-nk-size]').forEach((b) => b.classList.toggle('active', b === btn));
+          draw(true);
+        });
+      });
+      root.querySelectorAll('[data-nk-emboss]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          nkEmboss = btn.dataset.nkEmboss;
+          root.querySelectorAll('[data-nk-emboss]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          draw(false);
+        });
+      });
+      const sepBtn = root.querySelector('[data-nk-separate]');
+      if (sepBtn) {
+        sepBtn.addEventListener('click', () => {
+          nkSeparated = !nkSeparated;
+          sepBtn.setAttribute('aria-pressed', String(nkSeparated));
+          sepBtn.textContent = nkSeparated ? 'Script 02: Separated (2 Inks)' : '▸ Run 1-Click Plate Separator';
+          draw(true);
+        });
+      }
+
       if (runBtn) runBtn.addEventListener('click', () => draw(true));
       draw(false);
+    });
+  }
+
+  /* ========================================================================
+     6b. CASE STUDY ACCESSIBLE PRODUCT TABS ([data-suite-tabs])
+     ======================================================================== */
+  function initSuiteTabs() {
+    document.querySelectorAll('[data-suite-tabs]').forEach((root) => {
+      const tabs = Array.from(root.querySelectorAll('[data-suite-tab]'));
+      const panels = Array.from(root.querySelectorAll('[data-suite-panel]'));
+      if (!tabs.length) return;
+
+      const activate = (id) => {
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.suiteTab === id)));
+        panels.forEach((p) => {
+          p.hidden = p.dataset.suitePanel !== id;
+        });
+      };
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => activate(tab.dataset.suiteTab));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            tabs[nextIdx].focus();
+            activate(tabs[nextIdx].dataset.suiteTab);
+          }
+        });
+      });
     });
   }
 
@@ -1282,6 +1682,7 @@
     const lightbox = createLightboxController();
     initStudioVault(lightbox);
     initCaseSpecimenLightbox(lightbox);
+    initSuiteTabs();
     initDielineSimulator();
     initUtilityActions();
     initTriggerMotion();

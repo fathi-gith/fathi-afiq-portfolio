@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Case study: Kooka Carton Dieline Generator v2.5 — a standalone Adobe Illustrator ExtendScript (.jsx) production engine generating 1:1 RSC dielines, safe-margin guides, dual-zone Pantone swatches, and full Sales-approved proof sheets in under 1 minute.">
+  <meta name="description" content="Case study: Kooka Packaging Automation Suite — a two-script Adobe Illustrator ExtendScript (.jsx) production system generating 1:1 mm Carton, Polybag, and Logo Napkin proof sheets plus 1-click multi-colour flexo plate separation.">
   <meta name="theme-color" content="#060609">
-  <meta property="og:title" content="Kooka Carton Dieline &amp; Proof Sheet Engine v2.5 | Fathi Afiq Marzuki">
-  <meta property="og:description" content="From 10+ minutes of manual box prep to a standalone Adobe Illustrator ExtendScript (.jsx) engine that builds complete pre-press carton proof sheets in seconds.">
+  <meta property="og:title" content="Kooka Packaging Automation Suite | Fathi Afiq Marzuki">
+  <meta property="og:description" content="How a two-script Adobe Illustrator ExtendScript suite automated corrugated cartons, gusseted polybags, logo napkins, and 1-click flexo plate separation at Kooka Paper Manufacturing.">
   <meta property="og:type" content="article">
-  <meta property="og:image" content="assets/images/case-studies/kooka-dieline-v2-full-sheet.png">
+  <meta property="og:image" content="assets/images/case-studies/kooka-v32-napkin-separated.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
-  <title>Kooka Carton Dieline Engine v2.5 — Case Study | Fathi Afiq Marzuki</title>
+  <title>Kooka Packaging Automation Suite — Case Study | Fathi Afiq Marzuki</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +31,7 @@
       <div class="top-meta mono">
         <span>Case Study 02</span>
         <span aria-hidden="true">·</span>
-        <span>Illustrator .jsx Engine v2.5</span>
+        <span>Illustrator Packaging Suite v3.2</span>
       </div>
       <div class="top-right">
         <a class="btn-ghost mono" href="portfolio.html#case-studies">← All Case Studies</a>
@@ -41,254 +41,593 @@
 
     <main id="main-content">
       <section class="page-hero">
-        <span class="sec-num mono" style="color:var(--ai-orange)">Production Engineering · Adobe Illustrator ExtendScript (ES3 .jsx)</span>
-        <h1>Kooka Carton <span class="serif-it" style="color:var(--ai-orange)">Dieline</span> &amp; Proof Engine</h1>
+        <span class="sec-num mono" style="color:var(--ai-orange)">Production Engineering · Adobe Illustrator ExtendScript Suite (ES3 .jsx)</span>
+        <h1>Kooka Packaging <span class="serif-it" style="color:var(--ai-orange)">Automation</span> Suite</h1>
         <p class="lead">
-          How an internal 195-line Illustrator script at Kooka Paper Manufacturing evolved into a standalone v2.5 pre-press production engine — generating true 1:1 mm corrugated carton dielines, proportional Sales-approved proof sheets, Bitrix-safe filenames, and 9 auto-sorted print layers in one pass.
+          Shipping custom corrugated cartons, gusseted LDPE polybags, and multi-colour logo napkins at a paper manufacturer meant repeating fragile pre-press geometry dozens of times a week. I engineered a two-script Adobe Illustrator suite that turns raw Bitrix order specs into 1:1 mm print-ready proof sheets and separated flexo colour plates in under 60 seconds.
         </p>
       </section>
 
       <article class="case-article">
         <div class="case-meta-bar">
           <div><span class="mono">Company</span><strong data-specimen-client>Kooka Paper Manufacturing</strong></div>
-          <div><span class="mono">Stack</span><strong>Illustrator ExtendScript ES3 (.jsx)</strong></div>
-          <div><span class="mono">Measured Impact</span><strong>10+ min → &lt;1 min per sheet</strong></div>
-          <div><span class="mono">Evolution</span><strong>v1 (2024) → v2.5 Standalone (2026)</strong></div>
+          <div><span class="mono">Coverage</span><strong>Cartons · Polybags · Logo Napkins</strong></div>
+          <div><span class="mono">Stack</span><strong>ExtendScript ES3 (.jsx) · ScriptUI</strong></div>
+          <div><span class="mono">Measured Impact</span><strong>15+ min → &lt;60 sec · 83 Tests</strong></div>
         </div>
 
-        <!-- 01. PROBLEM & V1 -> V2.5 EVOLUTION -->
+        <!-- HERO PROOF STRIP: ALL 3 REAL OUTPUTS AT A GLANCE -->
+        <div class="specimen-trio" aria-label="Three production proof lines generated inside Adobe Illustrator">
+          <figure class="specimen-figure is-after">
+            <div class="specimen-bar mono">
+              <span class="specimen-tag tag-after">01 // CARTON (RSC)</span>
+              <span class="specimen-zoom-hint">Zoom ↗</span>
+            </div>
+            <button
+              type="button"
+              class="specimen-trigger mat-light"
+              data-specimen-zoom
+              data-zoom-title="Carton (RSC) Proof Sheet — 1:1 mm Spot Black Cut, Cyan Crease &amp; 15mm Safe Guides">
+              <img
+                src="assets/images/case-studies/kooka-v32-carton-sheet.jpg"
+                alt="Generated Kooka corrugated RSC carton proof sheet showing proportional header, 380x310x310 mm dieline, 15mm safe guides, black panel dimensions, red overall sheet dimensions, and customer approval footer"
+                width="1024"
+                height="831"
+                fetchpriority="high">
+            </button>
+            <figcaption class="specimen-cap">
+              <strong>Corrugated Carton:</strong> Single continuous Spot Black cut contour, B/C-flute U-slots, <code>15 mm</code> safe guides &amp; Sales-locked approval card.
+            </figcaption>
+          </figure>
+
+          <figure class="specimen-figure is-after">
+            <div class="specimen-bar mono">
+              <span class="specimen-tag tag-after">02 // POLYBAG (5-ZONE)</span>
+              <span class="specimen-zoom-hint">Zoom ↗</span>
+            </div>
+            <button
+              type="button"
+              class="specimen-trigger mat-light"
+              data-specimen-zoom
+              data-zoom-title="Polybag Proof Sheet — 205×330×49 mm Gusseted Bag with 5-Zone Auto-Fold &amp; 5mm Vent Hole">
+              <img
+                src="assets/images/case-studies/kooka-v32-polybag-sheet.png"
+                alt="Generated Kooka gusseted polybag proof sheet for 205x330x49mm bag showing 107 and 98mm panels, 32-49-190-49-10mm vertical fold splits, 45-degree heat-seal hatching, 5mm edge gaps, and 5mm ventilation hole"
+                width="796"
+                height="905"
+                fetchpriority="high">
+            </button>
+            <figcaption class="specimen-cap">
+              <strong>Gusseted Polybag:</strong> Decimal-safe 4-panel math, flexible N-zone splits, <code>45°</code> no-print seal hatching, <code>5 mm</code> vent hole &amp; <code>White_Ink</code> layer.
+            </figcaption>
+          </figure>
+
+          <figure class="specimen-figure is-violet">
+            <div class="specimen-bar mono">
+              <span class="specimen-tag tag-violet">03 // NAPKIN + PLATE SPLIT</span>
+              <span class="specimen-zoom-hint">Zoom ↗</span>
+            </div>
+            <button
+              type="button"
+              class="specimen-trigger mat-light"
+              data-specimen-zoom
+              data-zoom-title="Logo Napkin + 1-Click Plate Separator — Milky Lane 120×120 mm Coin-Edge Proof">
+              <img
+                src="assets/images/case-studies/kooka-v32-napkin-separated.png"
+                alt="Generated Kooka 24CM Border Coin-Edge logo napkin proof in Adobe Illustrator after running 1-click Kooka_Measure_Napkin_Logo script, showing exact 100.1x90.4mm red dimensions, separated cyan and pink Milky Lane plates, and auto-filled top Pantone swatch chips"
+                width="770"
+                height="913"
+                fetchpriority="high">
+            </button>
+            <figcaption class="specimen-cap">
+              <strong>Logo Napkin &amp; Plates:</strong> True 1:1 folded napkin with Coin-Edge emboss, auto-measured 4-side gaps &amp; 1-click Cyan/Pink plate separation.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- 01. THE PRE-PRESS PROBLEM -->
         <section class="case-block">
-          <h2>1. The Real Production Bottleneck (Why v1 Wasn't Enough)</h2>
+          <h2>1. The Pre-Press Problem</h2>
           <p>
-            Before automation, building every custom corrugated RSC shipping box inside Adobe Illustrator required calculating panel dimensions, flap heights, glue tabs, and drawing cut and crease lines manually — taking <strong>10+ minutes per carton</strong> and inviting dimensional errors during rush orders.
+            In commercial packaging manufacturing, a digital proof sheet is a legal production contract between Sales, the client, and the factory press. Before building this suite, preparing each order inside Adobe Illustrator took <strong>15+ minutes of repetitive manual setup</strong> — and tiny human slips translated directly into costly die-cut or flexo plate rejects.
           </p>
+
+          <div class="suite-problem-grid">
+            <div class="dogfood-card">
+              <span class="mono">01 · GEOMETRY DRIFT</span>
+              <h3>Three Incompatible Packaging Rules</h3>
+              <p>
+                Corrugated RSC cartons (flute U-slots, glue flaps), flexible LDPE polybags (decimal gusset folds, 5 mm edge gaps, vent holes), and 4 folded napkin sizes each required separate manual math and completely different proof sheet proportions.
+              </p>
+            </div>
+            <div class="dogfood-card">
+              <span class="mono">02 · FLEXO &amp; DIE-CUT TRAPS</span>
+              <h3>Manual Plate Splitting &amp; Safe-Zone Risk</h3>
+              <p>
+                Overlapping rectangle paths created double laser cuts. On multi-colour napkins, designers had to manually measure 4-side logo margins, duplicate artwork per Pantone ink, delete every non-matching path, and fill header swatches by hand.
+              </p>
+            </div>
+            <div class="dogfood-card">
+              <span class="mono">03 · STUDIO HANDOFF FRICTION</span>
+              <h3>Static Templates &amp; Broken Bitrix Filenames</h3>
+              <p>
+                Fixed master <code>.ai</code> artboards drowned small boxes in white space, forced cell-by-cell text-box drawing when supplier codes arrived late, and failed Windows saves whenever Bitrix task titles included symbols like <code>/ : * ? !</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02. DUAL-SCRIPT SYSTEM ARCHITECTURE -->
+        <section class="case-block">
+          <h2>2. System Architecture: Two Scripts, Zero Hops</h2>
           <p>
-            My first v1 script solved the basic box grid, but real daily production quickly exposed five deeper studio friction points:
+            Instead of forcing designers out of Illustrator into a web calculator and back, the entire workflow executes natively inside Adobe Illustrator CC 2020–2027+ through two tightly coupled ExtendScript (<code>.jsx</code>) engines sharing named anchor objects and layer contracts:
           </p>
-          <ul>
-            <li><strong>Small boxes drowned in white space:</strong> Dropping a compact dieline into a fixed <code>2,358 × 1,959 mm</code> master <code>.ai</code> template made the header and footer overpower the carton itself, forcing manual artboard and template resizing on almost every job.</li>
-            <li><strong>Manual text-box drawing inside spec tables:</strong> Every time customer or supplier confirmations arrived later (material grade, Pantone codes, revisions), I had to draw new text boxes cell-by-cell inside the header table.</li>
-            <li><strong>Pre-press geometry gaps:</strong> Flat overlapping black rectangles created double cut paths, lacked B/C-flute flap slot clearances, and left no safe-margin guides to keep artwork away from fold lines.</li>
-            <li><strong>Legacy template traps:</strong> Opening old master <code>.ai</code> templates occasionally carried RGB color-space drift and stray 16,383 pt ruler guides that broke alignment.</li>
-            <li><strong>Bitrix-to-Windows filename friction:</strong> Pasting client task titles straight from Bitrix often included illegal Windows filename symbols (<code>/ : * ? " | ! @ #</code>) that blocked saving.</li>
-          </ul>
+
+          <div class="diagram-card" aria-label="Dual-script packaging automation architecture diagram">
+            <svg viewBox="0 0 840 230" role="img" aria-label="Pipeline diagram from Bitrix task spec to Script 1 Kooka Dieline Generator v3.2 producing 9 to 11 print layers, to Script 2 Kooka Measure Napkin Logo producing measured gaps and separated flexo colour plates">
+              <defs>
+                <marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff9a00"/>
+                </marker>
+                <marker id="pipe-arrow-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#c4b5fd"/>
+                </marker>
+              </defs>
+
+              <!-- Node 1: Input -->
+              <rect x="8" y="42" width="154" height="142" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+              <text x="22" y="66" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.08em">01 · INPUT</text>
+              <text x="22" y="88" fill="#ffffff" font-family="Bricolage Grotesque, sans-serif" font-size="14.5" font-weight="700">Bitrix Order Spec</text>
+              <text x="22" y="110" fill="#a1a1aa" font-family="DM Sans, sans-serif" font-size="11">• Task # &amp; raw title</text>
+              <text x="22" y="128" fill="#a1a1aa" font-family="DM Sans, sans-serif" font-size="11">• Carton / Bag / Napkin</text>
+              <text x="22" y="146" fill="#a1a1aa" font-family="DM Sans, sans-serif" font-size="11">• Decimal mm &amp; folds</text>
+              <text x="22" y="164" fill="#a1a1aa" font-family="DM Sans, sans-serif" font-size="11">• Client logo (.ai/.eps)</text>
+
+              <!-- Arrow 1 -> 2 -->
+              <line x1="162" y1="113" x2="196" y2="113" stroke="#ff9a00" stroke-width="1.6" marker-end="url(#pipe-arrow)"/>
+
+              <!-- Node 2: Script 01 -->
+              <rect x="200" y="22" width="218" height="182" rx="14" fill="rgba(255,154,0,0.08)" stroke="rgba(255,154,0,0.48)" stroke-width="1.4"/>
+              <text x="216" y="46" fill="#ff9a00" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.08em">SCRIPT 01 // GENERATOR v3.2</text>
+              <text x="216" y="68" fill="#ffffff" font-family="Bricolage Grotesque, sans-serif" font-size="14.5" font-weight="700">Kooka_Dieline_Generator</text>
+              <rect x="216" y="82" width="186" height="32" rx="7" fill="rgba(0,0,0,0.36)" stroke="rgba(255,255,255,0.1)"/>
+              <text x="226" y="96" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="9.5">STEP 1: 3-Tab Geometry Engine</text>
+              <text x="226" y="108" fill="#a1a1aa" font-family="DM Sans, sans-serif" font-size="9.5">Carton · Polybag Auto-Fold · Napkin</text>
+              <rect x="216" y="122" width="186" height="32" rx="7" fill="rgba(0,0,0,0.36)" stroke="rgba(255,255,255,0.1)"/>
+              <text x="226" y="136" fill="#f4f4f5" font-family="JetBrains Mono, monospace" font-size="9.5">STEP 2: Bitrix &amp; Spec Wizard</text>
+              <text x="226" y="148" fill="#a1a1aa" font-family="DM Sans, sans-serif" font-size="9.5">Illegal-char strip · Auto ALL CAPS</text>
+              <text x="216" y="176" fill="#4ade80" font-family="JetBrains Mono, monospace" font-size="9.5">→ Fresh 1:1 mm CMYK Document</text>
+              <text x="216" y="191" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="9">9–11 Auto-Sorted Print Layers</text>
+
+              <!-- Arrow 2 -> 3 -->
+              <line x1="418" y1="113" x2="452" y2="113" stroke="#ff9a00" stroke-width="1.6" marker-end="url(#pipe-arrow)"/>
+
+              <!-- Node 3: Anchor Contract -->
+              <rect x="456" y="42" width="154" height="142" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+              <text x="470" y="66" fill="#4ade80" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.08em">PROOF CONTRACT</text>
+              <text x="470" y="88" fill="#ffffff" font-family="Bricolage Grotesque, sans-serif" font-size="14.5" font-weight="700">Named Anchors</text>
+              <text x="470" y="110" fill="#d4d4d8" font-family="JetBrains Mono, monospace" font-size="9.5">Napkin_Front_Frame</text>
+              <text x="470" y="128" fill="#d4d4d8" font-family="JetBrains Mono, monospace" font-size="9.5">Field_Actual_Logo</text>
+              <text x="470" y="146" fill="#d4d4d8" font-family="JetBrains Mono, monospace" font-size="9.5">Color_Swatch_1..10</text>
+              <text x="470" y="164" fill="#d4d4d8" font-family="JetBrains Mono, monospace" font-size="9.5">Artwork (Active)</text>
+
+              <!-- Arrow 3 -> 4 -->
+              <line x1="610" y1="113" x2="644" y2="113" stroke="#c4b5fd" stroke-width="1.6" marker-end="url(#pipe-arrow-v)"/>
+
+              <!-- Node 4: Script 02 -->
+              <rect x="648" y="22" width="184" height="182" rx="14" fill="rgba(155,123,255,0.10)" stroke="rgba(196,181,253,0.52)" stroke-width="1.4"/>
+              <text x="662" y="46" fill="#c4b5fd" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.08em">SCRIPT 02 // 1-CLICK</text>
+              <text x="662" y="68" fill="#ffffff" font-family="Bricolage Grotesque, sans-serif" font-size="14.5" font-weight="700">Measure &amp; Separate</text>
+              <text x="662" y="94" fill="#e4e4e7" font-family="DM Sans, sans-serif" font-size="11">• Exact W × H + 4 gaps</text>
+              <text x="662" y="114" fill="#e4e4e7" font-family="DM Sans, sans-serif" font-size="11">• Safe-gap guard alert</text>
+              <text x="662" y="134" fill="#e4e4e7" font-family="DM Sans, sans-serif" font-size="11">• Duplicate &amp; prune inks</text>
+              <text x="662" y="154" fill="#e4e4e7" font-family="DM Sans, sans-serif" font-size="11">• Auto-fill Swatch 1..10</text>
+              <text x="662" y="184" fill="#4ade80" font-family="JetBrains Mono, monospace" font-size="9.5">→ Press-Ready Proof PDF</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 03. THREE PRODUCT LINES, ONE ENGINE (INTERACTIVE TABBED SHOWCASE) -->
+        <section class="case-block" data-suite-tabs>
+          <h2>3. Three Packaging Lines, One Unified Engine</h2>
+          <p>
+            Select a product line below to inspect the exact Illustrator ScriptUI workflow, generated 1:1 mm proof output, and manufacturing rules engineered into each tab.
+          </p>
+
+          <div class="suite-tab-bar" role="tablist" aria-label="Kooka packaging product lines">
+            <button type="button" role="tab" id="tab-btn-carton" aria-selected="true" aria-controls="panel-carton" data-suite-tab="carton">
+              <span class="mono">01</span> Carton (RSC)
+            </button>
+            <button type="button" role="tab" id="tab-btn-polybag" aria-selected="false" aria-controls="panel-polybag" data-suite-tab="polybag">
+              <span class="mono">02</span> Polybag (Gusset / Flat)
+            </button>
+            <button type="button" role="tab" id="tab-btn-napkin" aria-selected="false" aria-controls="panel-napkin" data-suite-tab="napkin">
+              <span class="mono">03</span> Logo Napkin (4 Sizes)
+            </button>
+          </div>
+
+          <!-- TAB PANEL 1: CARTON -->
+          <div class="suite-panel" id="panel-carton" role="tabpanel" aria-labelledby="tab-btn-carton" data-suite-panel="carton">
+            <div class="specimen-dialogs">
+              <figure class="specimen-figure">
+                <div class="specimen-bar mono">
+                  <span class="specimen-tag tag-after">STEP 01 // CARTON GEOMETRY TAB</span>
+                  <span class="specimen-zoom-hint">Click to zoom ↗</span>
+                </div>
+                <button
+                  type="button"
+                  class="specimen-trigger"
+                  data-specimen-zoom
+                  data-zoom-title="Carton (RSC) Dialog — True 1:1 mm L×W×H, Flute U-Slot Gap &amp; 15mm Safe Margin Guides">
+                  <img
+                    src="assets/images/case-studies/kooka-dieline-v2-step1.png"
+                    alt="Illustrator ScriptUI dialog for Carton RSC showing L 380, W 310, H 310, 30mm glue flap, 3mm B-flute slot gap, 15mm safe margin guides, and live flat sheet preview"
+                    width="490"
+                    height="605"
+                    loading="lazy">
+                </button>
+                <figcaption class="specimen-cap">
+                  <strong>Carton Geometry Controls:</strong> True 1:1 mm <code>L × W × H</code>, <code>0 / 3 / 5 mm</code> B/C-flute slot gaps, optional flap safe guides, White/Kraft board preview, and live flat-sheet calculation.
+                </figcaption>
+              </figure>
+
+              <figure class="specimen-figure is-after">
+                <div class="specimen-bar mono">
+                  <span class="specimen-tag tag-ok">OUTPUT // PROPORTIONAL RSC PROOF SHEET</span>
+                  <span class="specimen-zoom-hint">Click to zoom ↗</span>
+                </div>
+                <button
+                  type="button"
+                  class="specimen-trigger mat-light"
+                  data-specimen-zoom
+                  data-zoom-title="Carton v3.2 Output — Black Panel Breakdowns vs Red Overall CAD Arrowheads">
+                  <img
+                    src="assets/images/case-studies/kooka-v32-carton-sheet.jpg"
+                    alt="Generated Kooka RSC Carton v3.2 proof sheet showing proportional topper and footer, single Spot Black cut contour, Spot Cyan dashed creases, 15mm safe guides, black panel dimensions, and red overall flat-sheet dimensions"
+                    width="1024"
+                    height="831"
+                    loading="lazy">
+                </button>
+                <figcaption class="specimen-cap">
+                  <strong>Visual Hierarchy at Any Scale:</strong> Artboard, header, and footer scale proportionally around the box hero — with <strong>Black</strong> panel splits (<code>380 / 310 / 155</code>) separated cleanly from <strong>Red</strong> overall sheet totals (<code>1410 × 620 mm</code>).
+                </figcaption>
+              </figure>
+            </div>
+            <div class="suite-spec-row">
+              <div class="layer-pill">
+                <span class="mono">DIE-CUT SAFETY</span>
+                <strong>Zero Double Cuts</strong>
+                <span>Single continuous Spot Black Overprint perimeter with beveled glue tab and exact flute U-slots.</span>
+              </div>
+              <div class="layer-pill">
+                <span class="mono">FOLD CLEARANCE</span>
+                <strong>15 mm Native Guides</strong>
+                <span>Real Illustrator Guides (<code>Ctrl+;</code>) keep client logos safely clear of top, bottom, and vertical creases.</span>
+              </div>
+              <div class="layer-pill">
+                <span class="mono">SALES PARITY</span>
+                <strong>*-10MM EXTRA LENGTH*</strong>
+                <span>Automatically injects Kooka's Carton-only tolerance note and Pantone Solid Uncoated footer copy.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PANEL 2: POLYBAG -->
+          <div class="suite-panel" id="panel-polybag" role="tabpanel" aria-labelledby="tab-btn-polybag" data-suite-panel="polybag" hidden>
+            <div class="specimen-dialogs">
+              <figure class="specimen-figure">
+                <div class="specimen-bar mono">
+                  <span class="specimen-tag tag-after">STEP 01 // POLYBAG &amp; 1-CLICK AUTO-FOLD</span>
+                  <span class="specimen-zoom-hint">Click to zoom ↗</span>
+                </div>
+                <button
+                  type="button"
+                  class="specimen-trigger"
+                  data-specimen-zoom
+                  data-zoom-title="Polybag v3.2 Dialog — Decimal-Safe Spec, Choosable Sealer Position &amp; 1-Click Auto-Fold (Side / 2)">
+                  <img
+                    src="assets/images/case-studies/kooka-v32-polybag-dialog.png"
+                    alt="Illustrator ScriptUI dialog for Polybag v3.2 showing 205x330x49mm decimal-safe spec, Bottom 10mm seal safe gap, 5mm ventilation hole, Clear LDPE White_Ink toggle, and Auto-Fold Side/2 button computing 32, 49, 190, 49"
+                    width="546"
+                    height="758"
+                    loading="lazy">
+                </button>
+                <figcaption class="specimen-cap">
+                  <strong>1-Click 3D Fold Physics:</strong> Enter product body height (<code>190 mm</code>) and click <strong>Auto-Fold (Side / 2)</strong> — computes exact <code>32, 49, 190, 49</code> vertical zones or accepts any comma-separated supplier spec.
+                </figcaption>
+              </figure>
+
+              <figure class="specimen-figure is-after">
+                <div class="specimen-bar mono">
+                  <span class="specimen-tag tag-ok">OUTPUT // 5-ZONE FLEXO LDPE PROOF SHEET</span>
+                  <span class="specimen-zoom-hint">Click to zoom ↗</span>
+                </div>
+                <button
+                  type="button"
+                  class="specimen-trigger mat-light"
+                  data-specimen-zoom
+                  data-zoom-title="Polybag v3.2 Output — 4-Panel Tube Math, 5-Zone Splits, 45-Deg Seal Hatching &amp; 5mm Vent Hole">
+                  <img
+                    src="assets/images/case-studies/kooka-v32-polybag-sheet.png"
+                    alt="Generated Kooka v3.2 Polybag proof sheet showing 107 and 98mm panels in black, 205 and 410mm red widths, 32-49-190-49-10mm vertical splits, 45-degree heat-seal hatching, 5mm side gaps, and 5mm ventilation hole"
+                    width="796"
+                    height="905"
+                    loading="lazy">
+                </button>
+                <figcaption class="specimen-cap">
+                  <strong>Flexo Film Pre-Press Built In:</strong> 4-panel opening formula (<code>Side = SG × 2</code>, <code>Front = W − Side</code>), <code>5 mm</code> edge safe hatching, compulsory <code>5 mm</code> vent hole + crosshair, and auto-switched <code>Pantone Solid Coated</code> footer.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="suite-spec-row">
+              <div class="layer-pill">
+                <span class="mono">DECIMAL PRECISION</span>
+                <strong>Up to 0.01 mm Exact</strong>
+                <span>Handles imperial-converted film specs like <code>361.95 × 355.6 × 76.2 mm</code> without rounding drift.</span>
+              </div>
+              <div class="layer-pill">
+                <span class="mono">CLEAR FILM PREP</span>
+                <strong>Unlocked White_Ink</strong>
+                <span>Auto-creates an unlocked <code>White_Ink</code> layer and <code>WHITE_INK</code> spot swatch for transparent LDPE runs.</span>
+              </div>
+              <div class="layer-pill">
+                <span class="mono">FLEXIBLE SUPPLIERS</span>
+                <strong>0 to 5+ Vertical Splits</strong>
+                <span>Supports Top, Bottom, or No sealer plus partial splits that auto-calculate the final remainder zone.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB PANEL 3: LOGO NAPKIN -->
+          <div class="suite-panel" id="panel-napkin" role="tabpanel" aria-labelledby="tab-btn-napkin" data-suite-panel="napkin" hidden>
+            <div class="specimen-dialogs">
+              <figure class="specimen-figure">
+                <div class="specimen-bar mono">
+                  <span class="specimen-tag tag-violet">STEP 01 // 4 NAPKIN SIZES &amp; EMBOSS ENGINE</span>
+                  <span class="specimen-zoom-hint">Click to zoom ↗</span>
+                </div>
+                <button
+                  type="button"
+                  class="specimen-trigger"
+                  data-specimen-zoom
+                  data-zoom-title="Logo Napkin Tab — 4 Fold Presets, 10/8/5mm Safe Gap &amp; Pure-Vector Emboss Preview">
+                  <img
+                    src="assets/images/case-studies/kooka-v32-napkin-dialog.png"
+                    alt="Illustrator ScriptUI dialog for Logo Napkin tab showing 24CM 1/4 Fold Cocktail 120x120mm preset, 10mm safe print gap, Border Emboss Coin-Edge Frame preview, and companion script workflow tip"
+                    width="546"
+                    height="758"
+                    loading="lazy">
+                </button>
+                <figcaption class="specimen-cap">
+                  <strong>4 Factory Fold Presets:</strong> <code>24×22 cm</code> D-Fold (trapezoid back flap), <code>24 cm</code> Cocktail, <code>30 cm</code> Luncheon, and <code>40 cm</code> Dinner — with planner-approved <code>10 / 8 / 5 mm</code> safe print gaps.
+                </figcaption>
+              </figure>
+
+              <figure class="specimen-figure is-violet">
+                <div class="specimen-bar mono">
+                  <span class="specimen-tag tag-ok">OUTPUT // 1:1 PORTRAIT PROOF + EMBOSS LAYER</span>
+                  <span class="specimen-zoom-hint">Click to zoom ↗</span>
+                </div>
+                <button
+                  type="button"
+                  class="specimen-trigger mat-light"
+                  data-specimen-zoom
+                  data-zoom-title="Portrait Napkin Proof Sheet — Pure-Vector Coin-Edge Emboss, 2-Ply Depth &amp; Logo Breakdown Zone">
+                  <img
+                    src="assets/images/case-studies/kooka-v32-napkin-blank.png"
+                    alt="Generated portrait Logo Napkin proof sheet showing EMBOSS spec row, 120x120mm napkin with pure-vector coin-edge border emboss, 2-ply shadow edge, open corner peel icon, and framed Actual Logo Size breakdown zone"
+                    width="647"
+                    height="916"
+                    loading="lazy">
+                </button>
+                <figcaption class="specimen-cap">
+                  <strong>Lightweight Pure-Vector Embossing:</strong> Renders Full Quilted diamonds or a single dashed Coin-Edge border on a non-printing <code>Emboss_Preview</code> layer, auto-swaps Row 6 to <strong>EMBOSS</strong>, and anchors <code>Napkin_Front_Frame</code>.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="suite-spec-row">
+              <div class="layer-pill">
+                <span class="mono">4 FOLD PRESETS</span>
+                <strong>True 1:1 Portrait Hero</strong>
+                <span>Standardized <code>310 × 438 mm</code> portrait proof with 2-ply paper edge depth and bottom-right open-corner peel icon.</span>
+              </div>
+              <div class="layer-pill">
+                <span class="mono">ZERO FILE BLOAT</span>
+                <strong>Single-Stroke Coin-Edge</strong>
+                <span>Uses one dashed stroke rectangle instead of hundreds of individual tick paths — crisp at any zoom, tiny <code>.ai</code> file size.</span>
+              </div>
+              <div class="layer-pill layer-active">
+                <span class="mono">SCRIPT 02 HANDOFF</span>
+                <strong>Pre-Wired Anchor Frame</strong>
+                <span>Drop any client logo on <code>Artwork</code> and run Script 02 to measure, check safe gaps, and separate inks in 1 click.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04. SPOTLIGHT: 1-CLICK LOGO MEASURER & MULTI-COLOUR PLATE SEPARATOR -->
+        <section class="case-block">
+          <h2>4. Spotlight: 1-Click Logo Measurement &amp; Flexo Plate Separation</h2>
+          <p>
+            Multi-colour napkin proofs used to be the single slowest task in the studio. Clients send CMYK logos; pre-press requires exact 1:1 mm artwork dimensions, 4-side fold clearances, separated single-ink plates below the napkin, and matching Pantone swatches in the header. <strong><code>Kooka_Measure_Napkin_Logo.jsx</code></strong> compresses all four steps into a single menu click:
+          </p>
 
           <div class="specimen-compare">
             <figure class="specimen-figure">
               <div class="specimen-bar mono">
-                <span class="specimen-tag tag-before">BEFORE // V1 LEGACY TEMPLATE</span>
+                <span class="specimen-tag tag-before">BEFORE // LOGO DROPPED ON ARTWORK LAYER</span>
                 <span class="specimen-zoom-hint">Click to zoom ↗</span>
               </div>
               <button
                 type="button"
                 class="specimen-trigger mat-light"
                 data-specimen-zoom
-                data-zoom-title="Before (v1) — Fixed Master Template &amp; Basic Grid">
+                data-zoom-title="Before 1-Click Script — Milky Lane Vector Logo Placed Inside 120×120 mm Coin-Edge Napkin">
                 <img
-                  src="assets/images/case-studies/kooka-dieline-v1-before.jpg"
-                  alt="Before v1 Kooka carton dieline dropped inside an oversized static master template with flat black lines and empty text cells"
-                  width="1024"
-                  height="824"
+                  src="assets/images/case-studies/kooka-v32-napkin-before-script2.png"
+                  alt="Kooka 24CM Coin-Edge napkin proof sheet with the 2-colour Milky Lane logo dropped onto the Artwork layer before running Script 02, showing blank Actual Logo Size placeholder, empty dashed breakdown zone, and blank header swatch chips"
+                  width="645"
+                  height="916"
                   loading="lazy">
               </button>
               <figcaption class="specimen-cap">
-                <strong>v1 Legacy Workflow:</strong> Static oversized artboard left heavy white space around compact cartons; flat overlapping lines had no U-slots, safe margins, or clickable spec fields.
+                <strong>Step A — Drop Client Logo:</strong> Designer drops and centers the 2-colour vector logo on the unlocked <code>Artwork</code> layer (notice blank header swatches &amp; empty breakdown box), selects it, and clicks <code>File → Scripts → Kooka_Measure_Napkin_Logo</code>.
               </figcaption>
             </figure>
 
-            <figure class="specimen-figure is-after">
+            <figure class="specimen-figure is-violet">
               <div class="specimen-bar mono">
-                <span class="specimen-tag tag-after">AFTER // V2.5 STANDALONE ENGINE</span>
+                <span class="specimen-tag tag-ok">AFTER // 1-CLICK MEASURE + FLEXO PLATE SPLIT</span>
                 <span class="specimen-zoom-hint">Click to zoom ↗</span>
               </div>
               <button
                 type="button"
-                class="specimen-trigger"
+                class="specimen-trigger mat-light"
                 data-specimen-zoom
-                data-zoom-title="After (v2.5) — Full Proportional CMYK Proof Sheet in Illustrator">
+                data-zoom-title="After 1-Click Script — Exact 100.1×90.4mm Gaps, Separated Cyan &amp; Pink Plates + Auto-Filled Header Swatches">
                 <img
-                  src="assets/images/case-studies/kooka-dieline-v2-full-sheet.png"
-                  alt="After v2.5 complete Kooka proof sheet generated inside Adobe Illustrator with proportional header, Spot Black cut contour, Spot Cyan dashed crease, 15mm safe margin guides, red CAD dimensions, and compact customer approval footer"
-                  width="1024"
-                  height="548"
-                  fetchpriority="high">
+                  src="assets/images/case-studies/kooka-v32-napkin-separated.png"
+                  alt="Live Adobe Illustrator capture after running Kooka_Measure_Napkin_Logo on Milky Lane logo: exact 100.1mm x 90.4mm red logo dims, 10mm and 14.8mm black gap dims, separated cyan Milky and pink Lane flexo plates below, and auto-filled cyan and pink swatch chips 1 and 2 in the top header"
+                  width="770"
+                  height="913"
+                  loading="lazy">
               </button>
               <figcaption class="specimen-cap">
-                <strong>v2.5 Standalone Output:</strong> Runs straight from Illustrator's Home Screen into a fresh 1:1 mm CMYK document — auto-scaling the Kooka header, footer, and artboard around the carton hero.
+                <strong>Step B — Instant 1-Click Output:</strong> Measures exact <code>100.1 × 90.4 mm</code> + 4 gaps (<code>10 mm</code> / <code>14.8 mm</code>), splits Cyan (<em>Milky</em>) &amp; Pink (<em>Lane</em>) into clean side-by-side plates, hides the dashed guide, and fills top Swatch Chips <code>1 &amp; 2</code>.
               </figcaption>
             </figure>
           </div>
+
+          <ul>
+            <li><strong>Safe-margin violation guard:</strong> Reads the napkin's exact <code>10 / 8 / 5 mm</code> guide bounds and immediately alerts the designer if any side of the logo encroaches into the non-printable fold edge.</li>
+            <li><strong>Non-destructive duplicate-and-prune separation:</strong> Recursively collects distinct colour signatures across <code>SpotColor</code>, <code>CMYKColor</code>, <code>RGBColor</code>, <code>CompoundPathItem</code>, and nested <code>GroupItem</code> hierarchies — then duplicates the intact logo once per ink and prunes non-matching fills/strokes without touching the hero artwork.</li>
+            <li><strong>Zero-click swatch sync:</strong> Populates top header <code>Color_Swatch_1..10</code> chips with the exact extracted colours (and automatically writes Spot Pantone names into <code>Color_Name_1..10</code> when present).</li>
+          </ul>
         </section>
 
-        <!-- 02. TWO-STEP STUDIO WIZARD -->
+        <!-- 05. FOUR HARD ENGINEERING PROBLEMS SOLVED -->
         <section class="case-block">
-          <h2>2. Two-Step Illustrator Wizard Built Around Real Studio Flow</h2>
+          <h2>5. Hard Engineering Problems Solved</h2>
           <p>
-            Instead of cramming 20 fields into one intimidating dialog, v2.5 mirrors the exact sequence a packaging designer actually works in — first locking physical box geometry, then entering Bitrix task metadata and known artwork specs while preserving Sales' familiar proof layout.
+            Shipping reliable production tools inside Adobe Illustrator's legacy ES3 ExtendScript engine requires solving real packaging physics and undocumented host quirks:
           </p>
+
+          <div class="dogfood-grid">
+            <div class="dogfood-card">
+              <span class="mono">PROBLEM 01 // 3D POLYBAG FOLD MATH</span>
+              <h3>Decoding 5-Zone Gusseted Bag Splits</h3>
+              <p>
+                Factory polybags like <code>205 × 330 × 49 mm</code> often split vertically into five uneven zones (<code>32 | 49 | 190 | 49 | 10</code>). Because a side gusset of width <code>S</code> folds inward by <code>S ÷ 2</code> at both top and bottom, the remaining lip is always <code>Tail = L − Seal − Body − S</code>. Encoding this physics into a 1-click <strong>Auto-Fold</strong> button plus a flexible N-zone parser eliminated manual guesswork across every supplier spec.
+              </p>
+            </div>
+            <div class="dogfood-card">
+              <span class="mono">PROBLEM 02 // ILLUSTRATOR 2027 SCRIPTUI QUIRKS</span>
+              <h3>Tab Teardown &amp; Empty AreaText Crashes</h3>
+              <p>
+                In Illustrator CC 2024–2027, <code>tabbedpanel.selection</code> resets to <code>null</code> the moment <code>dlg.show()</code> closes — silently reverting Polybag or Napkin runs back to Carton — while styling empty <code>AreaText</code> cells throws <code>No such element</code>. Fixed by capturing active tab state live inside <code>onChange</code> / <code>onClick</code> before close, and seeding empty cells with a styled space before clearing.
+              </p>
+            </div>
+            <div class="dogfood-card">
+              <span class="mono">PROBLEM 03 // ZERO-FRICTION SALES HANDOFF</span>
+              <h3>Clickable Spec Cells &amp; Bitrix Sanitization</h3>
+              <p>
+                Supplier material grades and Pantone codes often arrive days after layout. Every cell in the header ships as an unlocked, optically centered <code>AreaText</code> frame (<code>(h − fontSize × 0.74) / 2</code>) with native <code>ALL CAPS</code>, dual-zone Pantone chips, and live Windows illegal-symbol stripping for Bitrix task names (<code>Task #0000 [ITEM] Title_REV00.ai</code>).
+              </p>
+            </div>
+            <div class="dogfood-card">
+              <span class="mono">PROBLEM 04 // STRICT ES3 + AUTOMATED AUDIT</span>
+              <h3>83 Mock-DOM Regression Tests, 0 Dependencies</h3>
+              <p>
+                ExtendScript runs pure ES3 (no <code>let</code>, <code>const</code>, arrows, or <code>Array.prototype.map</code>). To prevent silent regressions across ~2,900 lines of code, I built a Node.js mock-Illustrator DOM harness executing <strong>83 automated checks</strong> — validating ES3 syntax hygiene, tab teardown, Black/Red dimension hierarchy, safe-gap warnings, and multi-colour plate pruning.
+              </p>
+            </div>
+          </div>
 
           <div class="specimen-dialogs">
             <figure class="specimen-figure">
               <div class="specimen-bar mono">
-                <span class="specimen-tag tag-after">STEP 01 // DIELINE &amp; SAFE MARGINS</span>
+                <span class="specimen-tag tag-after">STEP 02 // BITRIX FILENAME SANITIZER</span>
                 <span class="specimen-zoom-hint">Click to zoom ↗</span>
               </div>
               <button
                 type="button"
                 class="specimen-trigger"
                 data-specimen-zoom
-                data-zoom-title="Step 1 of 2 — Carton Dimensions, Flute Slot Gap &amp; Safe Margin Guides">
-                <img
-                  src="assets/images/case-studies/kooka-dieline-v2-step1.png"
-                  alt="Kooka Carton Dieline Generator Step 1 Illustrator ScriptUI dialog with L W H dimensions, glue flap, 3mm B-flute slot gap, 15mm safe margin guides, carton colour, and live flat-sheet preview"
-                  width="490"
-                  height="605"
-                  loading="lazy">
-              </button>
-              <figcaption class="specimen-cap">
-                <strong>Step 1 (Geometry):</strong> True 1:1 mm <code>L × W × H</code>, Glue Flap, <code>0 / 3 / 5 mm</code> flute slot gaps, editable <code>15 mm</code> native Illustrator Safe Margin guides (panels + optional flaps), White/Kraft board preview, and a live Flat-Sheet calculation.
-              </figcaption>
-            </figure>
-
-            <figure class="specimen-figure">
-              <div class="specimen-bar mono">
-                <span class="specimen-tag tag-after">STEP 02 // BITRIX NAMING &amp; AUTO CAPS</span>
-                <span class="specimen-zoom-hint">Click to zoom ↗</span>
-              </div>
-              <button
-                type="button"
-                class="specimen-trigger"
-                data-specimen-zoom
-                data-zoom-title="Step 2 of 2 — Bitrix File Naming &amp; Auto-ALL-CAPS Artwork Specification">
+                data-zoom-title="Step 2 of 2 — Bitrix Illegal-Symbol Stripping &amp; Auto-ALL-CAPS Artwork Specification">
                 <img
                   src="assets/images/case-studies/kooka-dieline-v2-step2.png"
-                  alt="File Naming and Artwork Specification Step 2 Illustrator dialog showing Task #1234 [CARTON] KOOKA_REV00.ai live filename preview, auto uppercase fields, and Pantone/Finishing selectors"
+                  alt="Step 2 Illustrator dialog showing Task #1234 [CARTON] KOOKA_REV00.ai live filename preview, auto uppercase Artwork Specification fields, and Printed Color checkboxes"
                   width="518"
                   height="540"
                   loading="lazy">
               </button>
               <figcaption class="specimen-cap">
-                <strong>Step 2 (Bitrix &amp; Spec):</strong> Formats <code>Task #1234 [CARTON] Title_REV00.ai</code> with live Windows illegal-symbol stripping, auto-converts pasted specs to <strong>ALL CAPS</strong>, and leaves revision rows clean until an amendment is actually requested.
+                <strong>Step 2 (Shared Across All 3 Items):</strong> Auto-selects <code>[CARTON]</code>, <code>[POLYBAG]</code>, or <code>[LOGO NAPKIN]</code>, strips illegal Windows characters on paste, and keeps revision rows blank until an amendment is requested.
+              </figcaption>
+            </figure>
+
+            <figure class="specimen-figure">
+              <div class="specimen-bar mono">
+                <span class="specimen-tag tag-ok">DUAL-ZONE SWATCHES &amp; 9–11 LAYER STACK</span>
+                <span class="specimen-zoom-hint">Click to zoom ↗</span>
+              </div>
+              <button
+                type="button"
+                class="specimen-trigger"
+                data-specimen-zoom
+                data-zoom-title="Dual-Zone Pantone Swatch Slots &amp; Auto-Sorted Illustrator Production Layers">
+                <img
+                  src="assets/images/case-studies/kooka-dieline-v2-pantone-layers.png"
+                  alt="Close-up of dual-zone Pantone 476 U swatch slot with top text code, bottom eyedropper fill chip, centered vector checkmark tick, and organized Adobe Illustrator Layers panel"
+                  width="767"
+                  height="425"
+                  loading="lazy">
+              </button>
+              <figcaption class="specimen-cap">
+                <strong>Clean Pre-Press Discipline:</strong> Non-printing previews, guides, and emboss textures are locked and flagged <code>printable = false</code>, leaving <code>Artwork</code>, <code>White_Ink</code>, and <code>Spec_Fields</code> unlocked and ready.
               </figcaption>
             </figure>
           </div>
-        </section>
-
-        <!-- 03. PRE-PRESS PRECISION & ZERO-FRICTION SPEC EDITING -->
-        <section class="case-block">
-          <h2>3. Pre-Press Engineering &amp; Zero-Friction Spec Editing</h2>
-          <p>
-            Sales teams depend on a consistent approval sheet format, while designers need speed when client updates arrive mid-week. Every technical detail in v2.5 was engineered around that exact handoff:
-          </p>
 
           <figure class="specimen-figure">
             <div class="specimen-bar mono">
-              <span class="specimen-tag tag-ok">PRE-BUILT CLICKABLE SPEC_FIELDS // ZERO MANUAL TEXT BOXES</span>
+              <span class="specimen-tag tag-ok">HEADER CLOSE-UP // THICK MASTER FRAME &amp; CLICKABLE AREA TEXT</span>
               <span class="specimen-zoom-hint">Click to zoom ↗</span>
             </div>
             <button
               type="button"
               class="specimen-trigger mat-light"
               data-specimen-zoom
-              data-zoom-title="Topper Header Close-Up — Thick Parent Frame &amp; Optically Centered Clickable Area Text">
+              data-zoom-title="Topper Header Close-Up — Thick Parent Frame, Inset Child Tables &amp; Ready-to-Type Cells">
               <img
                 src="assets/images/case-studies/kooka-dieline-v2-header-fields.png"
-                alt="Close-up of generated Kooka Artwork Specification header showing thick outer master border, inset child tables, optically centered clickable Area Text box on Customer row, vector checkmark tick, and italic underlined -10MM EXTRA LENGTH remark"
+                alt="Close-up of generated Kooka Artwork Specification header showing thick outer parent frame, inset child tables, optically centered clickable Area Text field, vector checkmark tick, and italic underlined -10MM EXTRA LENGTH note"
                 width="1024"
                 height="226"
                 loading="lazy">
             </button>
             <figcaption class="specimen-cap">
-              <strong>Ready-to-Type Header Architecture:</strong> Thick outer master frame with inset child tables, optically centered Regular value fields (with Bold Part Number &amp; native Illustrator <code>ALL CAPS</code>), <code>*-10MM EXTRA LENGTH*</code> remark, and pre-built clickable Area Text frames in every cell — click with <code>T</code> and type later without drawing a single box.
+              <strong>Zero Manual Text Boxes:</strong> Click any spec cell with the Type tool (<code>T</code>) and type immediately — regular value typography, bold Part Number, and native Illustrator <code>ALL CAPS</code> already locked in.
             </figcaption>
           </figure>
-
-          <figure class="specimen-figure">
-            <div class="specimen-bar mono">
-              <span class="specimen-tag tag-ok">DUAL-ZONE PANTONE CHIPS &amp; 9-LAYER PRE-PRESS STACK</span>
-              <span class="specimen-zoom-hint">Click to zoom ↗</span>
-            </div>
-            <button
-              type="button"
-              class="specimen-trigger"
-              data-specimen-zoom
-              data-zoom-title="Dual-Zone Pantone Swatch Slots &amp; 9 Auto-Sorted Production Layers">
-              <img
-                src="assets/images/case-studies/kooka-dieline-v2-pantone-layers.png"
-                alt="Close-up of Pantone 476 U dual-zone swatch slot with clickable code text on top, eyedropper colour chip below, centered vector tick, and Adobe Illustrator Layers panel displaying 9 organized pre-press layers"
-                width="767"
-                height="425"
-                loading="lazy">
-            </button>
-            <figcaption class="specimen-cap">
-              <strong>1-Click Pantone Swatches &amp; Clean Layer Discipline:</strong> Each colour slot splits into an unlocked top code box (<code>PANTONE 476 U</code>) + unlocked bottom swatch chip (sample directly with Eyedropper <code>I</code>), paired with dead-centered vector checkmark ticks and 9 auto-sorted layers.
-            </figcaption>
-          </figure>
-
-          <div class="layer-stack-grid" aria-label="9 auto-generated Illustrator production layers">
-            <div class="layer-pill layer-active">
-              <span class="mono">01 · UNLOCKED</span>
-              <strong>Spec_Fields</strong>
-              <span>Clickable Area Text cells, swatch chips &amp; vector ticks.</span>
-            </div>
-            <div class="layer-pill">
-              <span class="mono">02 · LOCKED</span>
-              <strong>Spec_Template</strong>
-              <span>Kooka topper, grid frames, legend &amp; customer approval card.</span>
-            </div>
-            <div class="layer-pill">
-              <span class="mono">03 · NON-PRINTING</span>
-              <strong>Safe_Margin</strong>
-              <span>Native Illustrator Guides (<code>Ctrl+;</code>) for panels &amp; flaps.</span>
-            </div>
-            <div class="layer-pill">
-              <span class="mono">04 · NON-PRINTING</span>
-              <strong>Panel_Guides</strong>
-              <span>FRONT, SIDE, BACK &amp; GLUE orientation watermarks.</span>
-            </div>
-            <div class="layer-pill">
-              <span class="mono">05 · LOCKED</span>
-              <strong>Dimensions</strong>
-              <span>Red CAD witness lines, architectural ticks &amp; mm labels.</span>
-            </div>
-            <div class="layer-pill">
-              <span class="mono">06 · SPOT OVERPRINT</span>
-              <strong>Dieline_Cut</strong>
-              <span>Single continuous Spot Black contour (zero double lines).</span>
-            </div>
-            <div class="layer-pill">
-              <span class="mono">07 · SPOT OVERPRINT</span>
-              <strong>Dieline_Crease</strong>
-              <span>Spot Cyan dashed fold lines trimmed to exact U-slots.</span>
-            </div>
-            <div class="layer-pill layer-active">
-              <span class="mono">08 · ACTIVE LAYER</span>
-              <strong>Artwork</strong>
-              <span>Unlocked &amp; pre-selected so design starts immediately.</span>
-            </div>
-            <div class="layer-pill">
-              <span class="mono">09 · NON-PRINTING</span>
-              <strong>Carton_Preview</strong>
-              <span>White or Kraft corrugated board simulation fill.</span>
-            </div>
-          </div>
         </section>
 
-        <!-- 04. INTERACTIVE SIMULATOR -->
+        <!-- 06. INTERACTIVE 3-PRODUCT SUITE SIMULATOR -->
         <section class="case-block">
-          <h2>4. Interactive Dieline Geometry Simulator</h2>
+          <h2>6. Interactive Suite Simulator (Try All 3 Product Lines)</h2>
           <p>
-            Test a live browser simulation of how the ExtendScript engine translates millimeter inputs (<code>L × W × H</code>) into separated Cut and Crease vector paths and total flat-sheet dimensions:
+            Test a live browser simulation of all three tabs inside <strong><code>Kooka_Dieline_Generator_v2.jsx</code></strong> — switch between <strong>Carton</strong>, <strong>Polybag</strong> (with 5-zone Auto-Fold), and <strong>Logo Napkin</strong> (including the live <strong>1-Click Plate Separator</strong> trigger):
           </p>
 
-          <div class="ai-app-window" data-dieline-sim aria-label="Interactive Simulator of the Illustrator JSX Dieline Plugin">
+          <div class="ai-app-window" data-dieline-sim aria-label="Interactive Simulator of the Kooka Packaging Automation Suite v3.2">
             <div class="ai-menubar">
               <div class="ai-brand-cluster">
                 <span class="ai-square" aria-hidden="true">Ai</span>
                 <div class="ai-menu-items">
                   <span>File</span>
                   <span>Scripts</span>
-                  <span class="highlight-script">▸ Kooka_Dieline_Generator_v2.jsx</span>
+                  <span class="highlight-script" data-ai-script>▸ Kooka_Dieline_Generator_v2.jsx</span>
                 </div>
               </div>
               <span class="ai-doc-tab" data-ai-doc>Task #1234 [CARTON] KOOKA_380x310x310_REV00.ai · CMYK</span>
@@ -307,14 +646,14 @@
                   <span>0 mm</span><span>350</span><span>700</span><span>1050</span><span data-ruler-max>1410 mm</span>
                 </div>
                 <div class="dieline-svg-wrap">
-                  <svg class="dieline-svg" data-dieline-svg viewBox="0 0 600 340" role="img" aria-label="Simulated Kooka v2.5 full carton proof sheet and RSC dieline"></svg>
+                  <svg class="dieline-svg" data-dieline-svg viewBox="0 0 600 340" role="img" aria-label="Simulated Kooka v3.2 packaging proof sheet inside Adobe Illustrator"></svg>
                 </div>
                 <div class="ai-legend">
-                  <div class="legend-swatches">
+                  <div class="legend-swatches" data-sim-legend>
                     <span class="swatch-cut">CUT (SPOT BLACK)</span>
                     <span class="swatch-crease">CREASE (CYAN)</span>
-                    <span class="swatch-safe">15mm SAFE</span>
-                    <span class="swatch-dim">RED DIMS</span>
+                    <span class="swatch-safe">SAFE GUIDES</span>
+                    <span class="swatch-dim">BLACK/RED CAD</span>
                   </div>
                   <span data-sheet-out style="color:#fff">FLAT SHEET: 1410 × 620 mm · 9 LAYERS</span>
                 </div>
@@ -323,45 +662,112 @@
               <div class="jsx-dialog">
                 <div>
                   <div class="jsx-head">
-                    <span class="jsx-filename">Kooka_Dieline_v2.5.jsx</span>
-                    <span class="jsx-tag">PROOF ENGINE</span>
+                    <span class="jsx-filename">Kooka_Suite_v3.2.jsx</span>
+                    <span class="jsx-tag">3 PRODUCTS</span>
                   </div>
 
-                  <div style="margin:12px 0 12px;">
-                    <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:7px;">Kooka Carton Presets</span>
-                    <div class="jsx-presets">
-                      <button type="button" data-preset="380,310,310" class="active">Kooka Std</button>
-                      <button type="button" data-preset="640,430,410">Daiso Bulk</button>
-                      <button type="button" data-preset="220,150,180">Compact</button>
+                  <div class="jsx-mode-tabs" role="group" aria-label="Switch packaging item type">
+                    <button type="button" data-sim-mode="carton" aria-pressed="true">Carton</button>
+                    <button type="button" data-sim-mode="polybag" aria-pressed="false">Polybag</button>
+                    <button type="button" data-sim-mode="napkin" aria-pressed="false">Napkin</button>
+                  </div>
+
+                  <!-- CARTON CONTROLS -->
+                  <div data-sim-controls="carton">
+                    <div style="margin:10px 0 10px;">
+                      <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Carton Presets</span>
+                      <div class="jsx-presets">
+                        <button type="button" data-preset="380,310,310" class="active">Kooka Std</button>
+                        <button type="button" data-preset="640,430,410">Daiso Bulk</button>
+                        <button type="button" data-preset="220,150,180">Compact</button>
+                      </div>
+                    </div>
+
+                    <div class="jsx-sliders">
+                      <div class="dim-row">
+                        <div class="dim-row-top"><label for="cs-dim-l">Length (L)</label><output data-out="L">380 mm</output></div>
+                        <input id="cs-dim-l" type="range" data-dim="L" min="160" max="680" step="10" value="380">
+                      </div>
+                      <div class="dim-row">
+                        <div class="dim-row-top"><label for="cs-dim-w">Width (W)</label><output data-out="W">310 mm</output></div>
+                        <input id="cs-dim-w" type="range" data-dim="W" min="120" max="460" step="10" value="310">
+                      </div>
+                      <div class="dim-row">
+                        <div class="dim-row-top"><label for="cs-dim-h">Height (H)</label><output data-out="H">310 mm</output></div>
+                        <input id="cs-dim-h" type="range" data-dim="H" min="140" max="440" step="10" value="310">
+                      </div>
+                    </div>
+
+                    <div class="jsx-toggles" role="group" aria-label="Carton board finish and safe margin guides">
+                      <button type="button" class="jsx-toggle-btn" data-board="white" aria-pressed="true">White Board</button>
+                      <button type="button" class="jsx-toggle-btn" data-board="kraft" aria-pressed="false">Kraft Board</button>
+                      <button type="button" class="jsx-toggle-btn" data-toggle-safe aria-pressed="true">Safe Guides: ON</button>
                     </div>
                   </div>
 
-                  <div class="jsx-sliders">
-                    <div class="dim-row">
-                      <div class="dim-row-top"><label for="cs-dim-l">Length (L)</label><output data-out="L">380 mm</output></div>
-                      <input id="cs-dim-l" type="range" data-dim="L" min="160" max="680" step="10" value="380">
+                  <!-- POLYBAG CONTROLS -->
+                  <div data-sim-controls="polybag" hidden>
+                    <div style="margin:10px 0 10px;">
+                      <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Factory Polybag Specs</span>
+                      <div class="jsx-presets">
+                        <button type="button" data-pb-preset="205,330,49,190" class="active">5-Zone Tissue</button>
+                        <button type="button" data-pb-preset="280,360,40,0">Clean 280</button>
+                        <button type="button" data-pb-preset="362,356,76,150">Costwise</button>
+                      </div>
                     </div>
-                    <div class="dim-row">
-                      <div class="dim-row-top"><label for="cs-dim-w">Width (W)</label><output data-out="W">310 mm</output></div>
-                      <input id="cs-dim-w" type="range" data-dim="W" min="120" max="460" step="10" value="310">
+
+                    <div class="jsx-sliders">
+                      <div class="dim-row">
+                        <div class="dim-row-top"><label for="cs-pb-w">Bag Width (W)</label><output data-out="pbW">205 mm</output></div>
+                        <input id="cs-pb-w" type="range" data-pb="W" min="160" max="380" step="5" value="205">
+                      </div>
+                      <div class="dim-row">
+                        <div class="dim-row-top"><label for="cs-pb-l">Bag Length (L)</label><output data-out="pbL">330 mm</output></div>
+                        <input id="cs-pb-l" type="range" data-pb="L" min="240" max="440" step="10" value="330">
+                      </div>
+                      <div class="dim-row">
+                        <div class="dim-row-top"><label for="cs-pb-sg">Side Gusset (SG)</label><output data-out="pbSG">49 mm</output></div>
+                        <input id="cs-pb-sg" type="range" data-pb="SG" min="0" max="80" step="1" value="49">
+                      </div>
                     </div>
-                    <div class="dim-row">
-                      <div class="dim-row-top"><label for="cs-dim-h">Height (H)</label><output data-out="H">310 mm</output></div>
-                      <input id="cs-dim-h" type="range" data-dim="H" min="140" max="440" step="10" value="310">
+
+                    <div class="jsx-toggles" role="group" aria-label="Polybag sealer position and Auto-Fold">
+                      <button type="button" class="jsx-toggle-btn" data-pb-seal="bottom" aria-pressed="true">Bottom Seal</button>
+                      <button type="button" class="jsx-toggle-btn" data-pb-seal="top" aria-pressed="false">Top Seal</button>
+                      <button type="button" class="jsx-toggle-btn" data-pb-autofold aria-pressed="true">Auto-Fold: ON</button>
                     </div>
                   </div>
 
-                  <div class="jsx-toggles" role="group" aria-label="Board finish and safe margin guides">
-                    <button type="button" class="jsx-toggle-btn" data-board="white" aria-pressed="true">White Board</button>
-                    <button type="button" class="jsx-toggle-btn" data-board="kraft" aria-pressed="false">Kraft Board</button>
-                    <button type="button" class="jsx-toggle-btn" data-toggle-safe aria-pressed="true">Safe Guides: ON</button>
+                  <!-- LOGO NAPKIN CONTROLS -->
+                  <div data-sim-controls="napkin" hidden>
+                    <div style="margin:10px 0 10px;">
+                      <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Napkin Fold Preset</span>
+                      <div class="jsx-presets">
+                        <button type="button" data-nk-size="24" class="active">24CM</button>
+                        <button type="button" data-nk-size="30">30CM</button>
+                        <button type="button" data-nk-size="40">40CM</button>
+                      </div>
+                    </div>
+
+                    <div style="margin:10px 0 10px;">
+                      <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Vector Emboss Preview</span>
+                      <div class="jsx-toggles" role="group" aria-label="Napkin emboss preview mode">
+                        <button type="button" class="jsx-toggle-btn" data-nk-emboss="border" aria-pressed="true">Coin-Edge</button>
+                        <button type="button" class="jsx-toggle-btn" data-nk-emboss="full" aria-pressed="false">Full Quilted</button>
+                        <button type="button" class="jsx-toggle-btn" data-nk-emboss="plain" aria-pressed="false">Plain</button>
+                      </div>
+                    </div>
+
+                    <div class="jsx-toggles" role="group" aria-label="Run 1-click logo measurement and plate separation">
+                      <button type="button" class="jsx-toggle-btn is-violet-toggle" data-nk-separate aria-pressed="true">Script 02: Separated (2 Inks)</button>
+                    </div>
                   </div>
                 </div>
 
                 <div class="jsx-footer">
                   <div class="jsx-stat-line">
-                    <span>MANUAL: 10+ MIN</span>
-                    <span style="color:var(--ok-green)">JSX v2.5: &lt;1 MIN</span>
+                    <span>MANUAL: 15+ MIN</span>
+                    <span style="color:var(--ok-green)">SUITE v3.2: &lt;60 SEC</span>
                   </div>
                   <button type="button" class="jsx-run-btn" data-jsx-run>▸ Generate Proof Sheet</button>
                 </div>
@@ -370,26 +776,33 @@
           </div>
         </section>
 
-        <!-- 05. MEASURED OUTCOME -->
+        <!-- 07. MEASURED OUTCOME & PRODUCT PRINCIPLE -->
         <section class="case-block">
-          <h2>5. Engineering Discipline &amp; Production Outcome</h2>
+          <h2>7. Measured Production Impact</h2>
           <p>
-            Written in pure <strong>ES3 ExtendScript (~1,280 lines, zero external dependencies)</strong> verified for Adobe Illustrator CC 2020 through 2027+, v2.5 eliminates manual template resizing, text-box drawing, double cut paths, and filename save errors across daily packaging production.
+            Deployed live inside Kooka Paper Manufacturing's daily Adobe Illustrator 2027 workflow, the two-script suite replaces three fragmented manual processes with a single deterministic, Sales-approved system.
           </p>
 
           <div class="impact-strip">
             <div class="impact-card">
-              <b>10+ min → &lt;1 min</b>
-              <span>Full pre-press proof sheet (topper, 1:1 dieline, safe margins, red dims &amp; footer) generated in one run.</span>
+              <b>15+ min → &lt;60 sec</b>
+              <span>Full 1:1 CMYK proof sheets across Cartons, Polybags &amp; Logo Napkins generated straight from Bitrix specs.</span>
             </div>
             <div class="impact-card">
-              <b>0 Manual Boxes</b>
-              <span>Every spec cell, Pantone swatch chip, vector tick &amp; revision row is pre-built, aligned, and Auto-ALL-CAPS.</span>
+              <b>1-Click Plate Split</b>
+              <span>Auto-measures 4-side logo gaps, guards safe margins, separates multi-colour flexo plates &amp; syncs top Pantone chips.</span>
             </div>
             <div class="impact-card">
-              <b>100% Sales Parity</b>
-              <span>Preserves Kooka's exact approval layout at every box scale while pre-filling Bitrix-clean <code>_REV00.ai</code> names.</span>
+              <b>83 / 83 Tests</b>
+              <span>Strict ES3 ExtendScript with zero external dependencies, verified for Illustrator CC 2020–2027+ via mock-DOM audit.</span>
             </div>
+          </div>
+
+          <div class="retro-callout">
+            <span class="mono">DESIGN ENGINEERING PRINCIPLE</span>
+            <p>
+              Building both <a href="case-creativeflow.html">CreativeFlow MY</a> and the Kooka Packaging Suite crystallized one sharp product lesson: <strong>zero-hop tools that run natively inside the designer's real production software beat heavy standalone suites every time.</strong> When automation eliminates 15 minutes of fragile math without asking a designer to switch apps, adoption is instant.
+            </p>
           </div>
         </section>
       </article>

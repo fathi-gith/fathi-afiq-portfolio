@@ -267,26 +267,26 @@
         </div>
       </section>
 
-      <!-- 03 PRODUCTION ENGINEERING — ILLUSTRATOR .JSX DIELINE SIMULATOR -->
+      <!-- 03 PRODUCTION ENGINEERING — KOOKA PACKAGING AUTOMATION SUITE SIMULATOR -->
       <section class="sec" id="lab" aria-labelledby="lab-heading">
         <div class="sec-head">
           <div>
             <span class="sec-num mono">03 / Production Engineering</span>
-            <h2 class="sec-title" id="lab-heading">Illustrator <span class="serif-it" style="color:var(--ai-orange)">.jsx</span> Dieline Plugin</h2>
+            <h2 class="sec-title" id="lab-heading">Illustrator <span class="serif-it" style="color:var(--ai-orange)">.jsx</span> Packaging Suite</h2>
           </div>
           <p class="sec-note">
-            A standalone Adobe Illustrator ExtendScript v2.5 engine that builds true 1:1 mm corrugated carton dielines, proportional Kooka proof sheets, safe-margin guides, and 9 auto-sorted pre-press layers in under 1 minute.
+            A two-script Adobe Illustrator ExtendScript v3.2 suite automating 1:1 mm Carton, 5-Zone Polybag, and Logo Napkin proof sheets — plus 1-click multi-colour flexo plate separation.
           </p>
         </div>
 
-        <div class="ai-app-window" data-dieline-sim aria-label="Interactive Simulator of the Adobe Illustrator JSX Carton Dieline Plugin">
+        <div class="ai-app-window" data-dieline-sim aria-label="Interactive Simulator of the Kooka Packaging Automation Suite v3.2">
           <div class="ai-menubar">
             <div class="ai-brand-cluster">
               <span class="ai-square" aria-hidden="true">Ai</span>
               <div class="ai-menu-items">
                 <span>File</span>
                 <span>Scripts</span>
-                <span class="highlight-script">▸ Kooka_Dieline_Generator_v2.jsx</span>
+                <span class="highlight-script" data-ai-script>▸ Kooka_Dieline_Generator_v2.jsx</span>
               </div>
             </div>
             <span class="ai-doc-tab" data-ai-doc>Task #1234 [CARTON] KOOKA_380x310x310_REV00.ai · CMYK</span>
@@ -305,14 +305,14 @@
                 <span>0 mm</span><span>350</span><span>700</span><span>1050</span><span data-ruler-max>1410 mm</span>
               </div>
               <div class="dieline-svg-wrap">
-                <svg class="dieline-svg" data-dieline-svg viewBox="0 0 600 340" role="img" aria-label="Simulated Kooka v2.5 full carton proof sheet and RSC dieline"></svg>
+                <svg class="dieline-svg" data-dieline-svg viewBox="0 0 600 340" role="img" aria-label="Simulated Kooka v3.2 packaging proof sheet inside Adobe Illustrator"></svg>
               </div>
               <div class="ai-legend">
-                <div class="legend-swatches">
+                <div class="legend-swatches" data-sim-legend>
                   <span class="swatch-cut">CUT (SPOT BLACK)</span>
                   <span class="swatch-crease">CREASE (CYAN)</span>
-                  <span class="swatch-safe">15mm SAFE</span>
-                  <span class="swatch-dim">RED DIMS</span>
+                  <span class="swatch-safe">SAFE GUIDES</span>
+                  <span class="swatch-dim">BLACK/RED CAD</span>
                 </div>
                 <span data-sheet-out style="color:#fff">FLAT SHEET: 1410 × 620 mm · 9 LAYERS</span>
               </div>
@@ -321,48 +321,115 @@
             <div class="jsx-dialog">
               <div>
                 <div class="jsx-head">
-                  <span class="jsx-filename">Kooka_Dieline_v2.5.jsx</span>
-                  <span class="jsx-tag">PROOF ENGINE</span>
+                  <span class="jsx-filename">Kooka_Suite_v3.2.jsx</span>
+                  <span class="jsx-tag">3 PRODUCTS</span>
                 </div>
 
-                <div style="margin:12px 0 12px;">
-                  <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:7px;">Kooka Carton Presets</span>
-                  <div class="jsx-presets">
-                    <button type="button" data-preset="380,310,310" class="active">Kooka Std</button>
-                    <button type="button" data-preset="640,430,410">Daiso Bulk</button>
-                    <button type="button" data-preset="220,150,180">Compact</button>
+                <div class="jsx-mode-tabs" role="group" aria-label="Switch packaging item type">
+                  <button type="button" data-sim-mode="carton" aria-pressed="true">Carton</button>
+                  <button type="button" data-sim-mode="polybag" aria-pressed="false">Polybag</button>
+                  <button type="button" data-sim-mode="napkin" aria-pressed="false">Napkin</button>
+                </div>
+
+                <!-- CARTON CONTROLS -->
+                <div data-sim-controls="carton">
+                  <div style="margin:10px 0 10px;">
+                    <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Carton Presets</span>
+                    <div class="jsx-presets">
+                      <button type="button" data-preset="380,310,310" class="active">Kooka Std</button>
+                      <button type="button" data-preset="640,430,410">Daiso Bulk</button>
+                      <button type="button" data-preset="220,150,180">Compact</button>
+                    </div>
+                  </div>
+
+                  <div class="jsx-sliders">
+                    <div class="dim-row">
+                      <div class="dim-row-top"><label for="home-dim-l">Length (L)</label><output data-out="L">380 mm</output></div>
+                      <input id="home-dim-l" type="range" data-dim="L" min="160" max="680" step="10" value="380">
+                    </div>
+                    <div class="dim-row">
+                      <div class="dim-row-top"><label for="home-dim-w">Width (W)</label><output data-out="W">310 mm</output></div>
+                      <input id="home-dim-w" type="range" data-dim="W" min="120" max="460" step="10" value="310">
+                    </div>
+                    <div class="dim-row">
+                      <div class="dim-row-top"><label for="home-dim-h">Height (H)</label><output data-out="H">310 mm</output></div>
+                      <input id="home-dim-h" type="range" data-dim="H" min="140" max="440" step="10" value="310">
+                    </div>
+                  </div>
+
+                  <div class="jsx-toggles" role="group" aria-label="Carton board finish and safe margin guides">
+                    <button type="button" class="jsx-toggle-btn" data-board="white" aria-pressed="true">White Board</button>
+                    <button type="button" class="jsx-toggle-btn" data-board="kraft" aria-pressed="false">Kraft Board</button>
+                    <button type="button" class="jsx-toggle-btn" data-toggle-safe aria-pressed="true">Safe Guides: ON</button>
                   </div>
                 </div>
 
-                <div class="jsx-sliders">
-                  <div class="dim-row">
-                    <div class="dim-row-top"><label for="home-dim-l">Length (L)</label><output data-out="L">380 mm</output></div>
-                    <input id="home-dim-l" type="range" data-dim="L" min="160" max="680" step="10" value="380">
+                <!-- POLYBAG CONTROLS -->
+                <div data-sim-controls="polybag" hidden>
+                  <div style="margin:10px 0 10px;">
+                    <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Factory Polybag Specs</span>
+                    <div class="jsx-presets">
+                      <button type="button" data-pb-preset="205,330,49,190" class="active">5-Zone Tissue</button>
+                      <button type="button" data-pb-preset="280,360,40,0">Clean 280</button>
+                      <button type="button" data-pb-preset="362,356,76,150">Costwise</button>
+                    </div>
                   </div>
-                  <div class="dim-row">
-                    <div class="dim-row-top"><label for="home-dim-w">Width (W)</label><output data-out="W">310 mm</output></div>
-                    <input id="home-dim-w" type="range" data-dim="W" min="120" max="460" step="10" value="310">
+
+                  <div class="jsx-sliders">
+                    <div class="dim-row">
+                      <div class="dim-row-top"><label for="home-pb-w">Bag Width (W)</label><output data-out="pbW">205 mm</output></div>
+                      <input id="home-pb-w" type="range" data-pb="W" min="160" max="380" step="5" value="205">
+                    </div>
+                    <div class="dim-row">
+                      <div class="dim-row-top"><label for="home-pb-l">Bag Length (L)</label><output data-out="pbL">330 mm</output></div>
+                      <input id="home-pb-l" type="range" data-pb="L" min="240" max="440" step="10" value="330">
+                    </div>
+                    <div class="dim-row">
+                      <div class="dim-row-top"><label for="home-pb-sg">Side Gusset (SG)</label><output data-out="pbSG">49 mm</output></div>
+                      <input id="home-pb-sg" type="range" data-pb="SG" min="0" max="80" step="1" value="49">
+                    </div>
                   </div>
-                  <div class="dim-row">
-                    <div class="dim-row-top"><label for="home-dim-h">Height (H)</label><output data-out="H">310 mm</output></div>
-                    <input id="home-dim-h" type="range" data-dim="H" min="140" max="440" step="10" value="310">
+
+                  <div class="jsx-toggles" role="group" aria-label="Polybag sealer position and Auto-Fold">
+                    <button type="button" class="jsx-toggle-btn" data-pb-seal="bottom" aria-pressed="true">Bottom Seal</button>
+                    <button type="button" class="jsx-toggle-btn" data-pb-seal="top" aria-pressed="false">Top Seal</button>
+                    <button type="button" class="jsx-toggle-btn" data-pb-autofold aria-pressed="true">Auto-Fold: ON</button>
                   </div>
                 </div>
 
-                <div class="jsx-toggles" role="group" aria-label="Board finish and safe margin guides">
-                  <button type="button" class="jsx-toggle-btn" data-board="white" aria-pressed="true">White Board</button>
-                  <button type="button" class="jsx-toggle-btn" data-board="kraft" aria-pressed="false">Kraft Board</button>
-                  <button type="button" class="jsx-toggle-btn" data-toggle-safe aria-pressed="true">Safe Guides: ON</button>
+                <!-- LOGO NAPKIN CONTROLS -->
+                <div data-sim-controls="napkin" hidden>
+                  <div style="margin:10px 0 10px;">
+                    <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Napkin Fold Preset</span>
+                    <div class="jsx-presets">
+                      <button type="button" data-nk-size="24" class="active">24CM</button>
+                      <button type="button" data-nk-size="30">30CM</button>
+                      <button type="button" data-nk-size="40">40CM</button>
+                    </div>
+                  </div>
+
+                  <div style="margin:10px 0 10px;">
+                    <span class="mono" style="color:var(--ink-3);display:block;margin-bottom:6px;">Vector Emboss Preview</span>
+                    <div class="jsx-toggles" role="group" aria-label="Napkin emboss preview mode">
+                      <button type="button" class="jsx-toggle-btn" data-nk-emboss="border" aria-pressed="true">Coin-Edge</button>
+                      <button type="button" class="jsx-toggle-btn" data-nk-emboss="full" aria-pressed="false">Full Quilted</button>
+                      <button type="button" class="jsx-toggle-btn" data-nk-emboss="plain" aria-pressed="false">Plain</button>
+                    </div>
+                  </div>
+
+                  <div class="jsx-toggles" role="group" aria-label="Run 1-click logo measurement and plate separation">
+                    <button type="button" class="jsx-toggle-btn is-violet-toggle" data-nk-separate aria-pressed="true">Script 02: Separated (2 Inks)</button>
+                  </div>
                 </div>
               </div>
 
               <div class="jsx-footer">
                 <div class="jsx-stat-line">
-                  <span>MANUAL: 10+ MIN</span>
-                  <span style="color:var(--ok-green)">JSX v2.5: &lt;1 MIN</span>
+                  <span>MANUAL: 15+ MIN</span>
+                  <span style="color:var(--ok-green)">SUITE v3.2: &lt;60 SEC</span>
                 </div>
                 <button type="button" class="jsx-run-btn" data-jsx-run>▸ Generate Proof Sheet</button>
-                <a class="btn-ghost mono" href="case-carton-dieline.html" style="width:100%">Read Technical Case Study →</a>
+                <a class="btn-ghost mono" href="case-carton-dieline.html" style="width:100%">Read Full Suite Case Study →</a>
               </div>
             </div>
           </div>
