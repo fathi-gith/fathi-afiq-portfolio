@@ -1457,6 +1457,59 @@
   }
 
   /* ========================================================================
+     6c. ABOUT BRAND SPECIMEN GRID, STACK FILTER & RESUME FOCUS HIGHLIGHTER
+     ======================================================================== */
+  function initAboutAndResumeControls() {
+    // Brand Monogram Clean <-> Construction Grid Toggle (about.html)
+    document.querySelectorAll('[data-brand-specimen]').forEach((root) => {
+      const stage = root.querySelector('[data-spec-stage]');
+      const btns = Array.from(root.querySelectorAll('[data-grid-toggle]'));
+      if (!stage || !btns.length) return;
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const show = btn.dataset.gridToggle === 'grid';
+          stage.classList.toggle('show-grid', show);
+          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+    });
+
+    // Creative Stack Category Filter (about.html)
+    document.querySelectorAll('[data-stack-filter]').forEach((root) => {
+      const btns = Array.from(root.querySelectorAll('[data-stack-cat]'));
+      const chips = Array.from(root.querySelectorAll('[data-stack-item]'));
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.stackCat;
+          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          chips.forEach((ch) => {
+            const match = cat === 'all' || ch.dataset.stackItem === cat;
+            ch.classList.toggle('is-dimmed', !match);
+          });
+        });
+      });
+    });
+
+    // Resume Recruiter Role-Focus Highlighter (resume.html)
+    document.querySelectorAll('[data-resume-filter]').forEach((root) => {
+      const btns = Array.from(root.querySelectorAll('[data-focus]'));
+      const bullets = Array.from(root.querySelectorAll('.timeline-rail li[data-tags]'));
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const focus = btn.dataset.focus;
+          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          bullets.forEach((li) => {
+            const tags = (li.dataset.tags || '').split(/\s+/);
+            const match = focus === 'all' || tags.includes(focus);
+            li.classList.toggle('is-dimmed', focus !== 'all' && !match);
+            li.classList.toggle('is-match', focus !== 'all' && match);
+          });
+        });
+      });
+    });
+  }
+
+  /* ========================================================================
      7. COPY EMAIL & PRINT RESUME HELPERS
      ======================================================================== */
   function initUtilityActions() {
@@ -1683,6 +1736,7 @@
     initStudioVault(lightbox);
     initCaseSpecimenLightbox(lightbox);
     initSuiteTabs();
+    initAboutAndResumeControls();
     initDielineSimulator();
     initUtilityActions();
     initTriggerMotion();
