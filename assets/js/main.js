@@ -1474,21 +1474,25 @@
       });
     });
 
-    // Creative Stack Category Filter (about.html)
-    document.querySelectorAll('[data-stack-filter]').forEach((root) => {
-      const btns = Array.from(root.querySelectorAll('[data-stack-cat]'));
-      const chips = Array.from(root.querySelectorAll('[data-stack-item]'));
-      btns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const cat = btn.dataset.stackCat;
-          btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          chips.forEach((ch) => {
-            const match = cat === 'all' || ch.dataset.stackItem === cat;
-            ch.classList.toggle('is-dimmed', !match);
+      // Pause/clean up any old animations on filter clicks cleanly
+      // Creative Stack Category Filter (about.html)
+      document.querySelectorAll('[data-stack-filter]').forEach((root) => {
+        const btns = Array.from(root.querySelectorAll('[data-stack-cat]'));
+        const chipsWrap = root.querySelector('.chips');
+        const chips = Array.from(root.querySelectorAll('[data-stack-item]'));
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.dataset.stackCat;
+            // Remove intro animation class so CSS opacity transitions on .is-dimmed take over cleanly!
+            if (chipsWrap) chipsWrap.classList.remove('bubble-ready', 'bubble-in');
+            btns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            chips.forEach((ch) => {
+              const match = cat === 'all' || ch.dataset.stackItem === cat;
+              ch.classList.toggle('is-dimmed', !match);
+            });
           });
         });
       });
-    });
 
     // Resume Recruiter Role-Focus Highlighter (resume.html)
     document.querySelectorAll('[data-resume-filter]').forEach((root) => {
@@ -1507,6 +1511,304 @@
         });
       });
     });
+  }
+
+  /* ========================================================================
+     6d. UNIVERSAL SEAMLESS SLIDING PILL INDICATOR (ALL TAB & FILTER GROUPS)
+     ======================================================================== */
+  function initSlidingIndicators() {
+    const selectors = [
+      '.mode-switch',
+      '.discipline-tabs',
+      '.view-toggle',
+      '.subproject-pills',
+      '.ctrl-pills',
+      '.suite-tab-bar',
+      '.jsx-mode-tabs',
+      '.jsx-presets',
+      '.brand-spec-toggle',
+      '.mini-filter-pills',
+      '.resume-focus-pills'
+    ];
+    const groups = Array.from(document.querySelectorAll(selectors.join(',')));
+    if (!groups.length) return;
+
+    const getActiveBtn = (group) =>
+      group.querySelector(
+        ':scope > button[aria-pressed="true"], :scope > button[aria-selected="true"], :scope > button.active'
+      );
+
+    groups.forEach((group) => {
+      group.classList.add('has-slider');
+      const slider = document.createElement('span');
+      slider.className = 'tab-slider';
+      slider.setAttribute('aria-hidden', 'true');
+
+      // Match Illustrator Orange on non-violet suite tabs, jsx mode tabs & jsx presets
+      if (
+        (group.classList.contains('suite-tab-bar') && !group.classList.contains('is-violet-tabs')) ||
+        group.classList.contains('jsx-mode-tabs') ||
+        group.classList.contains('jsx-presets')
+      ) {
+        slider.classList.add('is-orange');
+      }
+      group.insertBefore(slider, group.firstChild);
+
+      let placedOnce = false;
+      let lastKey = '';
+
+      const sync = (instant = false) => {
+        const active = getActiveBtn(group);
+        if (!active || active.offsetWidth === 0 || active.offsetHeight === 0) {
+          if (slider.classList.contains('is-ready')) slider.classList.remove('is-ready');
+          lastKey = '';
+          return;
+        }
+        const w = active.offsetWidth;
+        const h = active.offsetHeight;
+        const x = active.offsetLeft;
+        const y = active.offsetTop;
+        const radius = window.getComputedStyle(active).borderRadius || '999px';
+        const nextKey = `${x},${y},${w},${h},${radius}`;
+        if (nextKey === lastKey && placedOnce) return;
+        lastKey = nextKey;
+
+        const useInstant = instant || !placedOnce || prefersReducedMotion();
+        if (useInstant) {
+          slider.classList.add('is-instant');
+        } else {
+          slider.classList.remove('is-instant');
+        }
+        slider.style.borderRadius = radius;
+        slider.style.width = `${w}px`;
+        slider.style.height = `${h}px`;
+        slider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        if (!slider.classList.contains('is-ready')) slider.classList.add('is-ready');
+        if (useInstant) {
+          void slider.offsetWidth;
+          slider.classList.remove('is-instant');
+          placedOnce = true;
+        }
+      };
+
+      // React automatically to button state changes while strictly ignoring our own slider mutations!
+      const mo = new MutationObserver((mutations) => {
+        const relevant = mutations.some((m) => m.target !== slider);
+        if (relevant) sync(false);
+      });
+      mo.observe(group, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['aria-pressed', 'aria-selected', 'class', 'hidden']
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => sync(true));
+        ro.observe(group);
+      } else {
+        window.addEventListener('resize', () => sync(true), { passive: true });
+      }
+
+      // Sync once now and again after web fonts settle so exact widths lock in
+      requestAnimationFrame(() => sync(true));
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => sync(true));
+      }
+    });
+  }
+
+  /* ========================================================================
+     6e. ANIMATED COUNT-UP NUMBERS, STACK BUBBLES, CAPABILITY BARS & SCROLL TIMELINE
+     ======================================================================== */
+  function animateMetricText(el) {
+    if (!el || el.dataset.counted === '1') return;
+    const raw = (el.textContent || '').trim();
+    if (!raw) return;
+    el.dataset.counted = '1';
+    if (prefersReducedMotion()) return;
+
+    // Extract every numeric token (e.g. "5+", "<60s", "15m → <60s", "239 Tests", "83 / 83 Tests")
+    const tokens = [];
+    let lastIdx = 0;
+    const rx = /\d+/g;
+    let m;
+    while ((m = rx.exec(raw)) !== null) {
+      if (m.index > lastIdx) tokens.push({ type: 'text', val: raw.slice(lastIdx, m.index) });
+      tokens.push({ type: 'num', target: parseInt(m[0], 10) });
+      lastIdx = m.index + m[0].length;
+    }
+    if (lastIdx < raw.length) tokens.push({ type: 'text', val: raw.slice(lastIdx) });
+    if (!tokens.some((t) => t.type === 'num')) return;
+
+    const duration = 760;
+    const start = performance.now();
+
+    function frame(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3); // cubic ease-out
+      el.textContent = tokens
+        .map((tk) => (tk.type === 'num' ? String(Math.round(tk.target * eased)) : tk.val))
+        .join('');
+      if (p < 1) requestAnimationFrame(frame);
+      else el.textContent = raw;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function initAnimatedCounters() {
+    const els = Array.from(document.querySelectorAll('.stat-box b, .rh-card b, .impact-card b'));
+    if (!els.length || prefersReducedMotion()) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach(animateMetricText);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          animateMetricText(entry.target);
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.25 }
+    );
+    els.forEach((el) => io.observe(el));
+  }
+
+  function initStackBubbles() {
+    const groups = Array.from(document.querySelectorAll('.chips'));
+    if (!groups.length || prefersReducedMotion()) return;
+
+    groups.forEach((wrap) => {
+      const chips = Array.from(wrap.querySelectorAll('.tool-chip'));
+      if (!chips.length) return;
+      chips.forEach((ch, i) => ch.style.setProperty('--chip-delay', `${i * 38}ms`));
+      wrap.classList.add('bubble-ready');
+
+      const trigger = () => {
+        wrap.classList.add('bubble-in');
+        const clearMs = chips.length * 38 + 420;
+        window.setTimeout(() => {
+          wrap.classList.remove('bubble-ready', 'bubble-in');
+        }, clearMs);
+      };
+
+      if (typeof IntersectionObserver === 'undefined') {
+        trigger();
+        return;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            trigger();
+            io.unobserve(wrap);
+          });
+        },
+        { threshold: 0.2 }
+      );
+      io.observe(wrap);
+    });
+  }
+
+  function initCapabilityBars() {
+    const matrices = Array.from(document.querySelectorAll('.cap-matrix'));
+    if (!matrices.length || prefersReducedMotion()) return;
+
+    matrices.forEach((mat) => {
+      const spans = Array.from(mat.querySelectorAll('.cap-bar span'));
+      spans.forEach((sp, i) => sp.style.setProperty('--bar-delay', `${i * 95}ms`));
+      mat.classList.add('bars-ready');
+
+      const fire = () => mat.classList.add('bars-in');
+      if (typeof IntersectionObserver === 'undefined') {
+        fire();
+        return;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            requestAnimationFrame(fire);
+            io.unobserve(mat);
+          });
+        },
+        { threshold: 0.2 }
+      );
+      io.observe(mat);
+    });
+  }
+
+  function initScrollTimeline() {
+    const rail = document.querySelector('[data-scroll-timeline]');
+    if (!rail) return;
+    const cards = Array.from(rail.querySelectorAll('.tl-card'));
+    const tracker = rail.querySelector('[data-tl-tracker]');
+    const glow = rail.querySelector('[data-tl-glow]');
+    if (!cards.length || !tracker) return;
+
+    rail.classList.add('is-tracking');
+    let activeIdx = 0;
+    let rafPending = false;
+
+    function setActive(idx) {
+      activeIdx = Math.max(0, Math.min(cards.length - 1, idx));
+      cards.forEach((card, i) => card.classList.toggle('is-active-role', i === activeIdx));
+
+      const activeCard = cards[activeIdx];
+      const dotY = activeCard.offsetTop + 26;
+      tracker.style.transform = `translate3d(0, ${dotY}px, 0)`;
+      if (glow) glow.style.height = `${Math.max(0, dotY - 10)}px`;
+    }
+
+    function updateFromScroll() {
+      rafPending = false;
+      const vh = window.innerHeight || 800;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = document.documentElement.scrollHeight - vh;
+
+      // Top of page locks cleanly onto Kooka Paper (index 0); near page bottom highlights final role
+      if (scrollY < 110) {
+        setActive(0);
+        return;
+      }
+      if (maxScroll > 0 && scrollY >= maxScroll - 40) {
+        setActive(cards.length - 1);
+        return;
+      }
+
+      // Focus band ~36% down the viewport feels most natural while reading down the timeline
+      const focalY = vh * 0.36;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      cards.forEach((card, i) => {
+        const rect = card.getBoundingClientRect();
+        const anchorY = rect.top + Math.min(rect.height * 0.38, 120);
+        const dist = Math.abs(anchorY - focalY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      });
+      setActive(bestIdx);
+    }
+
+    function onScroll() {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateFromScroll);
+      }
+    }
+
+    cards.forEach((card, i) => {
+      card.addEventListener('click', () => setActive(i));
+    });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => setActive(activeIdx), { passive: true });
+    requestAnimationFrame(() => setActive(0));
   }
 
   /* ========================================================================
@@ -1738,6 +2040,11 @@
     initSuiteTabs();
     initAboutAndResumeControls();
     initDielineSimulator();
+    initSlidingIndicators();
+    initAnimatedCounters();
+    initStackBubbles();
+    initCapabilityBars();
+    initScrollTimeline();
     initUtilityActions();
     initTriggerMotion();
   });
